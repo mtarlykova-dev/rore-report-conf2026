@@ -22,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main          # всегда свежий main, а не коммит, на котором запуск встал в очередь
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -42,11 +44,18 @@ jobs:
         run: |
           git config user.name "report-bot"
           git config user.email "report-bot@users.noreply.github.com"
-          git add NEWBIZ.md docs/newbiz.html
-          if git diff --cached --quiet; then
-            echo "Без изменений"
-          else
-            git commit -m "NewBiz: обновление из amoCRM $(TZ=Europe/Moscow date '+%d.%m.%Y %H:%M')"
-            git pull --rebase
-            git push
-          fi
+          # Пока шёл запуск, в main мог попасть другой коммит отчёта. Берём свежий main
+          # и кладём поверх только что собранные файлы — так нет конфликтов при rebase.
+          cp NEWBIZ.md docs/newbiz.html "$RUNNER_TEMP"/
+          for i in 1 2 3; do
+            git fetch origin main
+            git reset -q --hard origin/main
+            cp "$RUNNER_TEMP"/NEWBIZ.md NEWBIZ.md
+            cp "$RUNNER_TEMP"/newbiz.html docs/newbiz.html
+            git add NEWBIZ.md docs/newbiz.html
+            if git diff --cached --quiet; then echo "Без изменений"; exit 0; fi
+            git commit -q -m "NewBiz: обновление из amoCRM $(TZ=Europe/Moscow date '+%d.%m.%Y %H:%M')"
+            git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
