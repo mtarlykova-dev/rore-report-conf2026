@@ -97,6 +97,8 @@ footer{color:var(--ink-3);font-size:12px;text-align:center;padding:10px 0 30px}
 .sep{font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin:14px 6px 4px}
 .flag{color:var(--gold-ink);font-weight:700}
 .idle{color:#b4442c;font-weight:600}
+#tStats{grid-template-columns:repeat(3,1fr)}
+#tCard{border:2px solid var(--gold)}
 .empty{color:var(--ink-3);padding:14px 6px}
 @media (max-width:760px){.sbar{grid-template-columns:120px 1fr 44px}.sbar .b{display:none}}
 </style>
@@ -120,6 +122,14 @@ footer{color:var(--ink-3);font-size:12px;text-align:center;padding:10px 0 30px}
   </div>
 
   <div class="tiles" id="tiles"></div>
+
+  <div class="card" id="tCard">
+    <h2>Плановые таргеты 2027 <span class="flag">⚑</span></h2>
+    <p class="cap" id="tCap"></p>
+    <div class="stats" id="tStats"></div>
+    <div id="tStages"></div>
+    <table id="tTbl" style="margin-top:14px"></table>
+  </div>
 
   <div class="card">
     <h2>Этапы</h2>
@@ -192,10 +202,40 @@ function render() {
   }
   $("stages").innerHTML = html || `<div class="empty">В этой воронке сделок нет.</div>`;
 
+  targets();
   opt($("fStage"), [["*", "Все этапы"], ...stages.filter(s => shown.some(d => d.stage === s)).map(s => [s, s])]);
   if (![...$("fStage").options].some(o => o.value === stageSel)) stageSel = "*";
   $("fStage").value = stageSel;
   table(shown);
+}
+
+function targets() {
+  // Все воронки; фильтры агентства и ответственного учитываются, чекбоксы — нет.
+  const a = $("fAg").value, r = $("fResp").value;
+  const ts = deals.filter(d => d.target && (a === "*" || d.ag === a) && (r === "*" || d.resp === r));
+  const work = ts.filter(d => d.grp === "work"), B = arr => arr.reduce((s, d) => s + d.budget, 0);
+  $("tCap").textContent = `Сделки с флажком «${D.targetField}» — ключевые клиенты на 2027 год, во всех воронках. Входящие тендеры и брифы без флажка сюда не входят.`;
+  const byAg = D.agKeys.map(k => [D.ag[k], ts.filter(d => d.ag === k).length]).filter(x => x[1]);
+  $("tStats").innerHTML = [[ts.length, "таргетов всего"], [work.length, "в работе"], [mln(B(work)), "бюджет в работе, млн ₽"]]
+    .map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${esc(l)}</div></div>`).join("") +
+    (byAg.length ? `<div style="grid-column:1/-1">${byAg.map(([n, c]) => `<span class="pill g">${esc(n)}: <b>${c}</b></span>`).join("")}</div>` : "");
+  if (!ts.length) { $("tStages").innerHTML = `<div class="empty">Флажок пока не стоит ни у одной сделки${a !== "*" || r !== "*" ? " (с учётом фильтров)" : ""}.</div>`; $("tTbl").innerHTML = ""; return; }
+  let html = "";
+  for (const [pipe, stages] of Object.entries(D.stages)) {
+    const tp = ts.filter(d => d.pipe === pipe); if (!tp.length) continue;
+    html += `<div class="sep">${esc(pipe)}</div>`;
+    const max = Math.max(1, ...stages.map(s => tp.filter(d => d.stage === s).length));
+    for (const s of stages) {
+      const ds = tp.filter(d => d.stage === s); if (!ds.length) continue;
+      const segs = D.agKeys.map(k => [k, ds.filter(d => d.ag === k).length]).filter(x => x[1])
+        .map(([k, n]) => `<span style="width:${n / max * 100}%;background:${COL[k]}" data-tip="${esc(D.ag[k])}: ${n}"></span>`).join("");
+      html += `<div class="sbar${ds[0].grp !== "work" ? " res" : ""}" style="cursor:default"><div class="n">${esc(s)}</div><div class="t">${segs}</div><div class="c">${ds.length}</div><div class="b">${mln(B(ds))}</div></div>`;
+    }
+  }
+  $("tStages").innerHTML = html;
+  const rows = [...ts].sort((x, y) => (x.pipe !== "NewBiz") - (y.pipe !== "NewBiz") || x.si - y.si || x.name.localeCompare(y.name, "ru"));
+  $("tTbl").innerHTML = `<thead><tr><th>Сделка</th><th>Этап</th><th>Агентство</th><th>Ответственный</th><th class="num">Бюджет, ₽</th><th class="num">Дней без изм.</th></tr></thead><tbody>` +
+    rows.map(d => `<tr><td><a href="${D.amo}${d.id}" target="_blank">${esc(d.name)}</a></td><td class="nw">${esc(d.pipe === "NewBiz" ? d.stage : d.pipe + " / " + d.stage)}</td><td class="nw">${esc(D.ag[d.ag] ?? d.ag)}</td><td>${esc(d.resp)}</td><td class="num">${rub(d.budget)}</td><td class="num${d.grp === "work" && d.idle >= D.staleDays ? " idle" : ""}">${d.idle}</td></tr>`).join("") + "</tbody>";
 }
 
 const COLS = [["name", "Сделка"], ["stage", "Этап"], ["ag", "Агентство"], ["resp", "Ответственный"], ["budget", "Бюджет, ₽", 1], ["since", "На этапе с", 1], ["idle", "Дней без изм.", 1]];

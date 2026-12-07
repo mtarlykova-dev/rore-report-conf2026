@@ -96,7 +96,7 @@ md = []
 w = md.append
 
 
-def stage_table(arr, pid, groups):
+def stage_table(arr, pid, groups, skip_empty=False):
     """Этап × агентство: число сделок; последняя колонка — бюджет."""
     w("| Этап | Всего | " + " | ".join(cell(AG[a]) for a in AG_KEYS) + " | Бюджет, млн ₽ |")
     w("|---|---:|" + "---:|" * len(AG_KEYS) + "---:|")
@@ -105,7 +105,7 @@ def stage_table(arr, pid, groups):
         if group(pid, sid, name) not in groups:
             continue
         ds = [d for d in arr if d["stage"] == name]
-        if not ds and name == "Неразобранное":
+        if not ds and (skip_empty or name == "Неразобранное"):
             continue
         c = Counter(d["ag"] for d in ds)
         b = sum(d["budget"] for d in ds)
@@ -135,37 +135,55 @@ w(f"- С итогом, но ещё не закрыты (этапы «Выигр�
   f"**{sum(1 for d in NB if d['grp'] == 'won')}**, проигрыш — **{sum(1 for d in NB if d['grp'] == 'lost')}**.")
 w(f"- **В «Отложенном спросе» — {len(DEF)}.**")
 tf = S["target_field"]
-w(f"- **Плановых таргетов 2027 — {len(targets)}**" + ("" if tf["id"] else " — поле-флажок в amoCRM не найдено") + ".")
+w(f"- **Плановых таргетов 2027 — {len(targets)}** (раздел 1)" + ("" if tf["id"] else " — поле-флажок в amoCRM не найдено") + ".")
 w(f"- Сделок в работе без агентства — **{sum(1 for d in work if not d['ag'])}**; "
   f"без изменений больше {C.STALE_DAYS} дней — **{len(stale)}** (кандидаты в «Отложенный спрос»).")
 w("")
-w("## 1. NewBiz: сделки в работе по этапам и агентствам")
+w("## 1. Плановые таргеты 2027")
 w("")
-stage_table(NB, C.NB_PIPELINE_ID, {"work"})
-w("")
-w("## 2. NewBiz: итоги")
-w("")
-stage_table(NB, C.NB_PIPELINE_ID, {"result", "won", "lost"})
-w("")
-w("«Выигрыш тендера» и «Отказ» — этапы с известным итогом, которые ещё не переведены в «Контракт заключен» / "
-  "«Проигрыш». По плану встречи их нужно передвинуть на актуальные этапы.")
-w("")
-w("## 3. «Отложенный спрос» по этапам")
-w("")
-if DEF:
-    stage_table(DEF, C.DEF_PIPELINE_ID, {"work", "result", "won", "lost"})
-else:
-    w("Сделок пока нет: неактивные сделки ещё не переносили.")
-w("")
-w("## 4. Плановые таргеты 2027")
+w(f"Сделки с флажком «{tf['name'] or C.F_TARGET_NAME}» — ключевые клиенты, которых хотим получить в 2027 году. "
+  "Входящие тендеры и брифы (сделки «… 2027» без флажка) сюда не входят.")
 w("")
 if targets:
+    t_work = [d for d in targets if d["grp"] == "work"]
+    tb = sum(d["budget"] for d in t_work)
+    w(f"Всего **{len(targets)}**: в работе **{len(t_work)}**, с итогом **{len(targets) - len(t_work)}**. "
+      + (f"Бюджет в работе — {mln(tb)} млн ₽." if tb else "Бюджет у таргетов в работе не указан."))
+    w("")
+    w("**По агентствам:** " + ", ".join(f"{AG[a]} — {n}" for a in AG_KEYS
+                                         if (n := sum(1 for d in targets if d["ag"] == a))) + ".")
+    w("")
+    for pid, pname in C.PIPELINES.items():
+        tp = [d for d in targets if d["pipe"] == pname]
+        if tp:
+            w(f"**{pname}**")
+            w("")
+            stage_table(tp, pid, {"work", "result", "won", "lost"}, skip_empty=True)
+            w("")
     w("| Сделка | Агентство | Ответственный | Бюджет, ₽ | На этапе с | Дней без изменений | Воронка / этап |")
     w("|---|---|---|---:|---|---:|---|")
     for d in targets:
         w(deal_row(d, f" {d['pipe']} / {d['stage']} |"))
 else:
     w("Флажок пока не стоит ни у одной сделки.")
+w("")
+w("## 2. NewBiz: сделки в работе по этапам и агентствам")
+w("")
+stage_table(NB, C.NB_PIPELINE_ID, {"work"})
+w("")
+w("## 3. NewBiz: итоги")
+w("")
+stage_table(NB, C.NB_PIPELINE_ID, {"result", "won", "lost"})
+w("")
+w("«Выигрыш тендера» и «Отказ» — этапы с известным итогом, которые ещё не переведены в «Контракт заключен» / "
+  "«Проигрыш». По плану встречи их нужно передвинуть на актуальные этапы.")
+w("")
+w("## 4. «Отложенный спрос» по этапам")
+w("")
+if DEF:
+    stage_table(DEF, C.DEF_PIPELINE_ID, {"work", "result", "won", "lost"})
+else:
+    w("Сделок пока нет: неактивные сделки ещё не переносили.")
 w("")
 w("## 5. Ответственные: сделки в работе")
 w("")
