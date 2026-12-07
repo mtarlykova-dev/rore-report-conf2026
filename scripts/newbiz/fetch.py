@@ -82,8 +82,8 @@ def leads(pipeline_id):
     return res
 
 
-def stage_since(lead_ids):
-    """Когда сделка попала на текущий этап: последнее событие смены этапа → {lead_id: ts}."""
+def status_history(lead_ids):
+    """Все смены этапа/воронки → {lead_id: [[ts, pipe_before, status_before, pipe_after, status_after], ...]}."""
     out = {}
     ids = sorted(lead_ids)
     for i in range(0, len(ids), 10):
@@ -91,8 +91,12 @@ def stage_since(lead_ids):
         for k, lid in enumerate(ids[i:i + 10]):
             params[f"filter[entity_id][{k}]"] = lid
         for e in paged("/api/v4/events", "events", params, limit=100):
-            lid = e["entity_id"]
-            out[lid] = max(out.get(lid, 0), e["created_at"])
+            b = ((e.get("value_before") or [{}])[0]).get("lead_status") or {}
+            a = e["value_after"][0]["lead_status"]
+            out.setdefault(e["entity_id"], []).append(
+                [e["created_at"], b.get("pipeline_id"), b.get("id"), a["pipeline_id"], a["id"]])
+    for v in out.values():
+        v.sort()
     return out
 
 
@@ -124,10 +128,11 @@ def main():
         ls = leads(pid)
         print(f"  {len(ls)}")
         all_leads += ls
-    print("Когда сделки попали на текущий этап…")
-    since = stage_since({l["id"] for l in all_leads if l["status_id"] not in (142, 143)})
+    print("История этапов…")
+    hist = status_history({l["id"] for l in all_leads})
+    print(f"  событий: {sum(map(len, hist.values()))}")
     for l in all_leads:
-        l["stage_since"] = since.get(l["id"])
+        l["history"] = hist.get(l["id"], [])
 
     comp_ids = sorted({c for l in all_leads for c in l["companies"]})
     companies = {}
