@@ -27,12 +27,17 @@ def rub(x):
     return f"{x:,.0f}".replace(",", " ")
 
 
+def cell(x):
+    """Текст для ячейки markdown-таблицы: «|» в названиях и именах ломает колонки."""
+    return str(x).replace("|", "\\|")
+
+
 def mln(x):
     return f"{x / 1e6:,.1f}".replace(",", " ").replace(".", ",") if x else "—"
 
 
 def agency(cf):
-    vals = [C.AGENCY_ALIASES.get(v, v) for v in cf.get(str(C.F_AGENCY)) or []]
+    vals = cf.get(str(C.F_AGENCY)) or []
     for a in C.AGENCIES:
         if a in vals:
             return a
@@ -45,8 +50,6 @@ def is_target(cf):
     return bool(v and v[0] not in (False, 0, "0", "", None))
 
 
-AG_KEYS = C.AGENCIES + ["RoRe", ""]
-AG = {k: C.AGENCY_LABEL.get(k, k) for k in AG_KEYS}
 
 stage_order = {}   # (pid, status_id) → (idx, name)
 for pid, lst in S["stages"].items():
@@ -78,6 +81,9 @@ for l in S["leads"]:
         "idle": int((NOW - l["updated_at"]) // DAY),
     })
 deals.sort(key=lambda d: (d["pipe"] != "NewBiz", d["si"], -d["updated"]))
+_other = Counter(d["ag"] for d in deals if d["ag"] and d["ag"] not in C.AGENCIES)
+AG_KEYS = C.AGENCIES + [a for a, _ in _other.most_common()] + [""]
+AG = {k: (k or C.NO_AGENCY) for k in AG_KEYS}
 
 NB = [d for d in deals if d["pipe"] == "NewBiz"]
 DEF = [d for d in deals if d["pipe"] == "Отложенный спрос"]
@@ -92,7 +98,7 @@ w = md.append
 
 def stage_table(arr, pid, groups):
     """Этап × агентство: число сделок; последняя колонка — бюджет."""
-    w("| Этап | Всего | " + " | ".join(AG[a] for a in AG_KEYS) + " | Бюджет, млн ₽ |")
+    w("| Этап | Всего | " + " | ".join(cell(AG[a]) for a in AG_KEYS) + " | Бюджет, млн ₽ |")
     w("|---|---:|" + "---:|" * len(AG_KEYS) + "---:|")
     tot = Counter()
     for sid, name in S["stages"][str(pid)]:
@@ -112,7 +118,7 @@ def stage_table(arr, pid, groups):
 
 def deal_row(d, extra=""):
     t = " ⚑" if d["target"] else ""
-    return (f"| [{d['name']}]({AMO}{d['id']}){t} | {AG[d['ag']]} | {d['resp']} | "
+    return (f"| [{cell(d['name'])}]({AMO}{d['id']}){t} | {cell(AG[d['ag']])} | {cell(d['resp'])} | "
             f"{rub(d['budget']) if d['budget'] else ''} | {day(d['since'])} | {d['idle']} |{extra}")
 
 
@@ -171,7 +177,7 @@ w("| Ответственный | Всего | " + " | ".join(stage_names) + " |
 w("|---|---:|" + "---:|" * len(stage_names))
 for r, ds in sorted(by_resp.items(), key=lambda x: -len(x[1])):
     c = Counter(d["stage"] for d in ds)
-    w(f"| {r} | **{len(ds)}** | " + " | ".join(str(c[s] or "") for s in stage_names) + " |")
+    w(f"| {cell(r)} | **{len(ds)}** | " + " | ".join(str(c[s] or "") for s in stage_names) + " |")
 w("")
 w("## 6. Сделки в работе")
 w("")
@@ -192,12 +198,12 @@ no_ag = [d for d in work if not d["ag"]]
 w(f"**Агентство не указано — {len(no_ag)}** (в работе):")
 w("")
 for d in no_ag:
-    w(f"- [{d['name']}]({AMO}{d['id']}) — {d['stage']}, {d['resp']}")
+    w(f"- [{cell(d['name'])}]({AMO}{d['id']}) — {d['stage']}, {d['resp']}")
 w("")
 w(f"**Без изменений больше {C.STALE_DAYS} дней — {len(stale)}** (кандидаты в «Отложенный спрос»):")
 w("")
 for d in sorted(stale, key=lambda d: -d["idle"]):
-    w(f"- [{d['name']}]({AMO}{d['id']}) — {d['stage']}, {d['resp']}, {d['idle']} дн.")
+    w(f"- [{cell(d['name'])}]({AMO}{d['id']}) — {d['stage']}, {d['resp']}, {d['idle']} дн.")
 w("")
 w("---")
 w("Обновляется GitHub Actions раз в сутки и по кнопке *Run workflow* (workflow «Отчёт NewBiz»). "
