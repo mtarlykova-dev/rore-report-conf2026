@@ -1,0 +1,52 @@
+name: Отчёт NewBiz и Отложенный спрос
+
+on:
+  schedule:
+    - cron: "27 3 * * *"   # каждый день в 06:27 МСК
+  workflow_dispatch: {}     # кнопка «Run workflow»
+  push:
+    branches: [main]
+    paths:
+      - "scripts/newbiz/**"
+      - ".github/workflows/update-newbiz.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-report     # общий с отчётом по конференции, чтобы коммиты не конфликтовали
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Выгрузка из amoCRM
+        env:
+          AMO_TOKEN: ${{ secrets.AMO_TOKEN }}
+          AMO_DOMAIN: ${{ vars.AMO_DOMAIN || 'roregroup.amocrm.ru' }}
+        run: python3 scripts/newbiz/fetch.py
+      - name: Сборка отчёта
+        run: python3 scripts/newbiz/build.py
+      - name: Интерактивный отчёт как файл запуска
+        uses: actions/upload-artifact@v4
+        with:
+          name: newbiz-html
+          path: docs/newbiz.html
+          retention-days: 30
+      - name: Коммит, если цифры изменились
+        run: |
+          git config user.name "report-bot"
+          git config user.email "report-bot@users.noreply.github.com"
+          git add NEWBIZ.md docs/newbiz.html
+          if git diff --cached --quiet; then
+            echo "Без изменений"
+          else
+            git commit -m "NewBiz: обновление из amoCRM $(TZ=Europe/Moscow date '+%d.%m.%Y %H:%M')"
+            git pull --rebase
+            git push
+          fi
