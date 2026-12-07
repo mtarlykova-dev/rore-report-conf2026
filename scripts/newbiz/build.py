@@ -67,6 +67,53 @@ def group(pid, sid, name):
     return "work"
 
 
+NB_PID, DEF_PID = C.NB_PIPELINE_ID, C.DEF_PIPELINE_ID
+NB_NAMES = {sid: n for sid, n in S["stages"][str(NB_PID)]}
+NB_LIST = [n for _, n in S["stages"][str(NB_PID)]]
+FI = {n: i for i, n in enumerate(C.FUNNEL)}
+OUT_MAX = FI[C.OUTBOUND_LAST_STAGE]
+
+
+def analyze(l):
+    """Путь сделки по этапам NewBiz из истории смен этапа.
+
+    entry — когда сделка появилась в NewBiz; segs — [этап, начало, конец|None];
+    first — первый заход на каждый этап воронки; mx — дальний этап воронки (индекс FUNNEL);
+    out — work / won / lost / deferred; res — дата итога; start — этап, с которого начала.
+    """
+    h = l.get("history") or []
+    path = []
+    if h and h[0][1]:
+        path.append((l["created_at"], h[0][1], h[0][2]))
+    path += [(e[0], e[3], e[4]) for e in h]
+    if not path:
+        path = [(l["created_at"], l["pipeline_id"], l["status_id"])]
+    segs = []
+    for i, (ts, p, sid) in enumerate(path):
+        if p == NB_PID and sid in NB_NAMES:
+            segs.append([NB_NAMES[sid], ts, path[i + 1][0] if i + 1 < len(path) else None])
+    entry = segs[0][1] if segs else l["created_at"]
+    first = {}
+    for n, ts, _ in segs:
+        first.setdefault(n, ts)
+    mx = max((FI[n] for n in first if n in FI), default=-1)
+    cur = NB_NAMES.get(l["status_id"]) if l["pipeline_id"] == NB_PID else None
+    res = None
+    if l["pipeline_id"] == DEF_PID:
+        out = "deferred"
+        res = next((ts for ts, p, _ in reversed(path) if p == DEF_PID and ts > entry), None)
+    elif cur in C.WIN_STAGES:
+        out, res = "won", min(first[n] for n in C.WIN_STAGES if n in first)
+    elif cur in C.LOSS_STAGES:
+        out, res = "lost", (segs[-1][1] if segs else l["created_at"])
+    else:
+        out = "work"
+    start = segs[0][0] if segs else None
+    return {"nb": bool(segs), "entry": entry, "segs": segs, "first": first, "mx": mx, "out": out, "res": res,
+            "start": start, "since": path[-1][0],
+            "kind": ("out" if FI[start] <= OUT_MAX else "in") if start in FI else "unk"}
+
+
 deals = []
 for l in S["leads"]:
     pid, sid = l["pipeline_id"], l["status_id"]
@@ -77,8 +124,8 @@ for l in S["leads"]:
         "grp": group(pid, sid, stage), "ag": agency(l["cf"]),
         "resp": S["users"].get(str(l["responsible_user_id"]), str(l["responsible_user_id"])),
         "budget": l["price"], "target": is_target(l["cf"]), "company": ", ".join(c for c in comp if c),
-        "created": l["created_at"], "updated": l["updated_at"], "since": l.get("stage_since") or l["created_at"],
-        "idle": int((NOW - l["updated_at"]) // DAY),
+        "created": l["created_at"], "updated": l["updated_at"],
+        "idle": int((NOW - l["updated_at"]) // DAY), **analyze(l),
     })
 deals.sort(key=lambda d: (d["pipe"] != "NewBiz", d["si"], -d["updated"]))
 _other = Counter(d["ag"] for d in deals if d["ag"] and d["ag"] not in C.AGENCIES)
@@ -185,7 +232,132 @@ if DEF:
 else:
     w("Сделок пока нет: неактивные сделки ещё не переносили.")
 w("")
-w("## 5. Ответственные: сделки в работе")
+# ---------------------------------------------------------------- конверсии, цикл, срезы
+A = [d for d in deals if d["nb"]]   # все, кто был в NewBiz (включая перенесённых в «Отложенный спрос»)
+KIND = {"out": "Зашли сами (появились на этапах по «Прогрев» включительно)", "in": "Сразу тендер / бриф (с «Подготовки к тендеру» и дальше)",
+        "unk": "Появились в «Неразобранном» или сразу с итогом"}
+OUT_NAMES = {"work": "В работе", "won": "Выиграли", "lost": "Отказ / проигрыш", "deferred": "Отложенный спрос"}
+
+
+def med(xs):
+    xs = sorted(xs)
+    if not xs:
+        return None
+    m = len(xs) // 2
+    return xs[m] if len(xs) % 2 else (xs[m - 1] + xs[m]) / 2
+
+
+def dd(x):
+    return "—" if x is None else f"{x:.0f}"
+
+
+def pc(a, b):
+    return f"{a / b * 100:.0f}%" if b else "—"
+
+
+def outcome_row(ds):
+    c = Counter(d["out"] for d in ds)
+    won = [d for d in ds if d["out"] == "won"]
+    lost = [d for d in ds if d["out"] == "lost"]
+    return (len(ds), c["work"], c["won"], c["lost"], c["deferred"], pc(c["won"], c["won"] + c["lost"]),
+            dd(med([(d["res"] - d["entry"]) / DAY for d in won])), dd(med([(d["res"] - d["entry"]) / DAY for d in lost])))
+
+
+def period(ts, q=True):
+    t = datetime.fromtimestamp(ts, MSK)
+    return f"{t.year} Q{(t.month - 1) // 3 + 1}" if q else t.strftime("%Y-%m")
+
+
+w("## 5. Конверсии")
+w("")
+w(f"Все сделки, которые были в NewBiz: **{len(A)}** (вместе с перенесёнными в «Отложенный спрос»). "
+  "«Дошли до этапа» — были на нём или на любом более позднем: входящий тендер, заведённый сразу на «Участие в тендере», "
+  "считается прошедшим ранние этапы. Даты — из истории смен этапов в amoCRM.")
+w("")
+w("| Этап | Дошли | % от всех | % от предыдущего | Медиана дней от появления в NewBiz |")
+w("|---|---:|---:|---:|---:|")
+prev = len(A)
+for k, n in enumerate(C.FUNNEL):
+    r = sum(1 for d in A if d["mx"] >= k)
+    moved = [(d["first"][n] - d["entry"]) / DAY for d in A if n in d["first"] and d["first"][n] > d["entry"]]
+    w(f"| {n} | {r} | {pc(r, len(A))} | {pc(r, prev)} | {dd(med(moved))}" + (f" (n={len(moved)})" if moved else "") + " |")
+    prev = r
+w("")
+won_n, lost_n = sum(d["out"] == "won" for d in A), sum(d["out"] == "lost" for d in A)
+w(f"**Win rate** (выиграли / (выиграли + отказ или проигрыш)): **{pc(won_n, won_n + lost_n)}** — "
+  f"{won_n} из {won_n + lost_n} сделок с итогом. «Выиграли» — «Выигрыш тендера» или «Контракт заключен».")
+w("")
+w("| Срез | Сделок | В работе | Выиграли | Отказ / проигрыш | Отложены | Win rate | Дней до выигрыша (медиана) | Дней до отказа (медиана) |")
+w("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+w("| **Все** | " + " | ".join(map(str, outcome_row(A))) + " |")
+for k in ("out", "in", "unk"):
+    ds = [d for d in A if d["kind"] == k]
+    if ds:
+        w(f"| {KIND[k]} | " + " | ".join(map(str, outcome_row(ds))) + " |")
+for a in AG_KEYS:
+    ds = [d for d in A if d["ag"] == a]
+    if ds:
+        w(f"| Агентство: {cell(AG[a])} | " + " | ".join(map(str, outcome_row(ds))) + " |")
+ds = [d for d in A if d["target"]]
+if ds:
+    w("| Плановые таргеты 2027 | " + " | ".join(map(str, outcome_row(ds))) + " |")
+w("")
+w("## 6. Цикл сделки")
+w("")
+w("Сколько дней сделки проводят на каждом этапе. «Прошли этап» — сделка на нём была и ушла дальше или в итог; "
+  "«сейчас на этапе» — сколько дней сделки в работе уже на нём стоят.")
+w("")
+w("| Этап | Прошли этап: медиана дней | среднее | сделок | Сейчас на этапе: медиана дней | сделок |")
+w("|---|---:|---:|---:|---:|---:|")
+for n in [n for n in C.FUNNEL if n not in C.WIN_STAGES]:
+    done = [(e - b) / DAY for d in A for sn, b, e in d["segs"] if sn == n and e]
+    now_ = [(NOW - b) / DAY for d in A if d["out"] == "work" for sn, b, e in d["segs"] if sn == n and not e]
+    w(f"| {n} | {dd(med(done))} | {dd(sum(done) / len(done)) if done else '—'} | {len(done)} | {dd(med(now_))} | {len(now_)} |")
+w("")
+cyc_w = [(d["res"] - d["entry"]) / DAY for d in A if d["out"] == "won"]
+cyc_l = [(d["res"] - d["entry"]) / DAY for d in A if d["out"] == "lost"]
+w(f"От появления в NewBiz до выигрыша — медиана **{dd(med(cyc_w))} дн.** ({len(cyc_w)} сделок), "
+  f"до отказа или проигрыша — **{dd(med(cyc_l))} дн.** ({len(cyc_l)}). "
+  "Сделки, заведённые сразу с итогом, дают 0 дней.")
+w("")
+w("## 7. Срезы по датам")
+w("")
+w("### По кварталу появления в NewBiz")
+w("")
+w("| Квартал | Новых | Дошли до «Первого контакта» | до «Участия в тендере» | В работе | Выиграли | Отказ / проигрыш | Отложены | Win rate |")
+w("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+coh = defaultdict(list)
+for d in A:
+    coh[period(d["entry"])].append(d)
+for per in sorted(coh):
+    ds = coh[per]
+    c = Counter(d["out"] for d in ds)
+    r1 = sum(d["mx"] >= FI["Первый контакт"] for d in ds)
+    r2 = sum(d["mx"] >= FI["Участие в тендере"] for d in ds)
+    w(f"| {per} | {len(ds)} | {r1} ({pc(r1, len(ds))}) | {r2} ({pc(r2, len(ds))}) | {c['work']} | {c['won']} | "
+      f"{c['lost']} | {c['deferred']} | {pc(c['won'], c['won'] + c['lost'])} |")
+w("")
+w("### Движение по месяцам (последние 12)")
+w("")
+w("Что происходило в каждом месяце по датам переходов: сколько сделок появилось, сколько сдвинулось вперёд по воронке, "
+  "сколько выиграли и сколько ушло в отказ / проигрыш.")
+w("")
+w("| Месяц | Новых | Шагов вперёд | Выиграли | Отказ / проигрыш |")
+w("|---|---:|---:|---:|---:|")
+act = defaultdict(Counter)
+for d in A:
+    act[period(d["entry"], False)]["new"] += 1
+    for (pn, _, _), (n, b, _) in zip(d["segs"], d["segs"][1:]):
+        m = period(b, False)
+        if n in FI and pn in FI and FI[n] > FI[pn]:
+            act[m]["fwd"] += 1
+    if d["out"] in ("won", "lost"):
+        act[period(d["res"], False)][d["out"]] += 1
+for m in sorted(act)[-12:]:
+    c = act[m]
+    w(f"| {m} | {c['new']} | {c['fwd']} | {c['won']} | {c['lost']} |")
+w("")
+w("## 8. Ответственные: сделки в работе")
 w("")
 by_resp = defaultdict(list)
 for d in work:
@@ -197,7 +369,7 @@ for r, ds in sorted(by_resp.items(), key=lambda x: -len(x[1])):
     c = Counter(d["stage"] for d in ds)
     w(f"| {cell(r)} | **{len(ds)}** | " + " | ".join(str(c[s] or "") for s in stage_names) + " |")
 w("")
-w("## 6. Сделки в работе")
+w("## 9. Сделки в работе")
 w("")
 w("⚑ — плановый таргет 2027. «Дней без изменений» — с последнего изменения сделки в amoCRM.")
 for name in stage_names:
@@ -210,7 +382,7 @@ for name in stage_names:
     for d in ds:
         w(deal_row(d))
 w("")
-w("## 7. Что навести в порядке")
+w("## 10. Что навести в порядке")
 w("")
 no_ag = [d for d in work if not d["ag"]]
 w(f"**Агентство не указано — {len(no_ag)}** (в работе):")
@@ -235,6 +407,12 @@ payload = {
     "stages": {C.PIPELINES[int(p)]: [n for _, n in lst] for p, lst in S["stages"].items()},
     "targetField": tf["name"] or C.F_TARGET_NAME, "keys": KEYS,
     "deals": [[d[k] for k in KEYS] for d in deals],
+    "funnel": C.FUNNEL, "win": sorted(C.WIN_STAGES), "loss": sorted(C.LOSS_STAGES), "nbStages": NB_LIST,
+    "kindNames": KIND, "now": NOW,
+    # аналитика пути: id → [entry, out, res, mx, kind, first[по FUNNEL], segs[[idx этапа NB, начало, конец]]]
+    "path": {d["id"]: [d["entry"], d["out"], d["res"], d["mx"], d["kind"],
+                       [d["first"].get(n) for n in C.FUNNEL],
+                       [[NB_LIST.index(n), b, e] for n, b, e in d["segs"]]] for d in A},
 }
 tpl = (Path(__file__).resolve().parent / "template.html").read_text(encoding="utf-8")
 data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

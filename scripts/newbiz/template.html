@@ -99,6 +99,15 @@ footer{color:var(--ink-3);font-size:12px;text-align:center;padding:10px 0 30px}
 .idle{color:#b4442c;font-weight:600}
 #tStats{grid-template-columns:repeat(3,1fr)}
 #tCard{border:2px solid var(--gold)}
+.din{font:inherit;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.fn .f.k2{background:var(--black)}
+.act{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center;padding:4px 6px;border-radius:8px}
+.act:hover{background:var(--track)}
+.act .n{font-size:13px;font-variant-numeric:tabular-nums}
+.act .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:center}
+.act .g div{height:14px;border-radius:0 4px 4px 0;min-width:1px;position:relative}
+.act .g span{font-size:11px;color:var(--ink-2);margin-left:4px;white-space:nowrap}
+.act .cell{display:flex;align-items:center}
 .empty{color:var(--ink-3);padding:14px 6px}
 @media (max-width:760px){.sbar{grid-template-columns:120px 1fr 44px}.sbar .b{display:none}}
 </style>
@@ -136,6 +145,42 @@ footer{color:var(--ink-3);font-size:12px;text-align:center;padding:10px 0 30px}
     <p class="cap">Сделок на этапе и бюджет, млн ₽. Цвет — агентство. Клик по этапу фильтрует таблицу ниже.</p>
     <div class="legend" id="legend"></div>
     <div id="stages"></div>
+  </div>
+
+  <div class="card">
+    <h2>Конверсии, цикл и срезы по датам</h2>
+    <p class="cap">Все сделки, которые были в NewBiz, включая перенесённые в «Отложенный спрос». Учитываются фильтры агентства, ответственного и «только таргеты 2027», а также период появления сделки в NewBiz. Выбор воронки и «показать сделки с итогом» сюда не влияют.</p>
+    <div class="toolbar">
+      <label style="font-size:13px;color:var(--ink-2)">Появились в NewBiz с <input type="date" id="dFrom" class="din"></label>
+      <label style="font-size:13px;color:var(--ink-2)">по <input type="date" id="dTo" class="din"></label>
+      <select id="dQuick"><option value="">Весь период</option><option value="90">Последние 90 дней</option><option value="180">Последние 180 дней</option><option value="365">Последний год</option><option value="ytd">С начала года</option></select>
+      <label style="font-size:13px;color:var(--ink-2)">Шаг <select id="dStep"><option value="q">Квартал</option><option value="m">Месяц</option></select></label>
+    </div>
+    <div class="tiles" id="cTiles" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Конверсия по этапам</h2>
+    <p class="cap">«Дошли» — были на этапе или на любом более позднем: входящий тендер, заведённый сразу на «Участие в тендере», считается прошедшим ранние этапы. Дни — медиана от появления в NewBiz до первого перехода на этап (только для сделок, которые на этап перевели, а не завели сразу на нём).</p>
+    <div class="fn head"><div>Этап</div><div></div><div class="c">Дошли</div><div class="p">от всех</div><div class="p r">от пред.</div></div>
+    <div id="funnel"></div>
+    <div class="divider"></div>
+    <table id="kindTbl" style="margin-top:10px"></table>
+  </div>
+
+  <div class="card">
+    <h2>Цикл сделки</h2>
+    <p class="cap">Сколько дней сделки проводят на этапе. «Прошли» — были на этапе и ушли дальше или в итог; «сейчас» — сколько уже стоят на нём сделки в работе.</p>
+    <table id="cycTbl"></table>
+  </div>
+
+  <div class="card">
+    <h2>Срезы по датам</h2>
+    <p class="cap">Когорты по периоду появления в NewBiz: что с ними стало. Ниже — движение по датам переходов: новые сделки, шаги вперёд по воронке, выигрыши и отказы.</p>
+    <table id="cohTbl"></table>
+    <h2 style="margin-top:26px;font-size:16px">Движение по периодам</h2>
+    <div class="legend" style="margin:8px 0 12px"><span><i style="background:var(--muted)"></i>Новых</span><span><i style="background:var(--mark)"></i>Шагов вперёд</span><span><i style="background:var(--black)"></i>Выиграли</span><span><i style="background:#b4442c"></i>Отказ / проигрыш</span></div>
+    <div id="actChart"></div>
   </div>
 
   <div class="card">
@@ -203,6 +248,7 @@ function render() {
   $("stages").innerHTML = html || `<div class="empty">В этой воронке сделок нет.</div>`;
 
   targets();
+  analytics();
   opt($("fStage"), [["*", "Все этапы"], ...stages.filter(s => shown.some(d => d.stage === s)).map(s => [s, s])]);
   if (![...$("fStage").options].some(o => o.value === stageSel)) stageSel = "*";
   $("fStage").value = stageSel;
@@ -270,6 +316,96 @@ document.addEventListener("mousemove", e => {
   if (t) { tip.textContent = t; tip.style.display = "block"; tip.style.left = e.clientX + 12 + "px"; tip.style.top = e.clientY + 12 + "px"; }
   else tip.style.display = "none";
 });
+
+// ------------------------------------------------------------ конверсии, цикл, срезы
+const P = D.path, F = D.funnel, FI = Object.fromEntries(F.map((n, i) => [n, i])), DAYS = 86400;
+const med = xs => { if (!xs.length) return null; const a = [...xs].sort((x, y) => x - y), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+const dd = x => x == null ? "—" : Math.round(x).toString();
+const pc = (a, b) => b ? Math.round(a / b * 100) + "%" : "—";
+const toTs = v => v ? new Date(v + "T00:00:00+03:00").getTime() / 1000 : null;
+const per = (ts, step) => { const t = new Date((ts + 3 * 3600) * 1000), y = t.getUTCFullYear(), m = t.getUTCMonth(); return step === "q" ? `${y} Q${(m / 3 | 0) + 1}` : `${y}-${String(m + 1).padStart(2, "0")}`; };
+const OUTN = {work: "В работе", won: "Выиграли", lost: "Отказ / проигрыш", deferred: "Отложены"};
+
+function pool() {
+  const a = $("fAg").value, r = $("fResp").value, from = toTs($("dFrom").value), to = toTs($("dTo").value);
+  return deals.filter(d => P[d.id] && (a === "*" || d.ag === a) && (r === "*" || d.resp === r) && (!$("fTarget").checked || d.target))
+    .map(d => { const [entry, out, res, mx, kind, first, segs] = P[d.id]; return {...d, entry, out, res, mx, kind, first, segs}; })
+    .filter(d => (!from || d.entry >= from) && (!to || d.entry < to + DAYS));
+}
+
+function outcomeCells(ds) {
+  const c = {work: 0, won: 0, lost: 0, deferred: 0}; ds.forEach(d => c[d.out]++);
+  const cw = med(ds.filter(d => d.out === "won").map(d => (d.res - d.entry) / DAYS));
+  const cl = med(ds.filter(d => d.out === "lost").map(d => (d.res - d.entry) / DAYS));
+  return [ds.length, c.work, c.won, c.lost, c.deferred, pc(c.won, c.won + c.lost), dd(cw), dd(cl)];
+}
+
+function analytics() {
+  const A = pool(), step = $("dStep").value;
+  const c = outcomeCells(A);
+  $("cTiles").innerHTML = [[c[0], "сделок в выборке", "были в NewBiz", true], [c[5], "Win rate", `выиграли ${c[2]} из ${c[2] + c[3]} с итогом`],
+    [c[6], "дней до выигрыша", "медиана от появления в NewBiz"], [c[7], "дней до отказа", "медиана"], [c[4], "в отложенном спросе", ""]]
+    .map(([v, l, s, dark]) => `<div class="tile${dark ? " dark" : ""}"><div class="v">${v}</div><div class="l">${l}</div><div class="s">${s}</div></div>`).join("");
+
+  // воронка
+  let prev = A.length, html = "";
+  F.forEach((n, k) => {
+    const r = A.filter(d => d.mx >= k).length;
+    const moved = A.filter(d => d.first[k] && d.first[k] > d.entry).map(d => (d.first[k] - d.entry) / DAYS);
+    html += `<div class="fn${D.win.includes(n) ? " deal" : ""}"><div class="n">${esc(n)}</div><div class="t"><div class="f" style="width:${A.length ? r / A.length * 100 : 0}%"></div></div><div class="c">${r}</div><div class="p"><b>${pc(r, A.length)}</b></div><div class="p r" data-tip="${moved.length ? `медиана ${dd(med(moved))} дн. до этапа, n=${moved.length}` : "нет переходов"}">${pc(r, prev)}${moved.length ? ` · ${dd(med(moved))} дн.` : ""}</div></div>`;
+    prev = r;
+  });
+  $("funnel").innerHTML = A.length ? html : `<div class="empty">Нет сделок в выборке.</div>`;
+  const H = ["Срез", "Сделок", "В работе", "Выиграли", "Отказ / проигрыш", "Отложены", "Win rate", "Дней до выигрыша", "Дней до отказа"];
+  const rows = [["Все", A]];
+  for (const k of ["out", "in", "unk"]) { const ds = A.filter(d => d.kind === k); if (ds.length) rows.push([D.kindNames[k], ds]); }
+  for (const a of D.agKeys) { const ds = A.filter(d => d.ag === a); if (ds.length) rows.push(["Агентство: " + D.ag[a], ds]); }
+  const tg = A.filter(d => d.target); if (tg.length && !$("fTarget").checked) rows.push(["Плановые таргеты 2027", tg]);
+  $("kindTbl").innerHTML = `<thead><tr>${H.map((h, i) => `<th class="${i ? "num" : ""}">${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(([n, ds], i) => `<tr${i ? "" : ' style="font-weight:700"'}><td>${esc(n)}</td>${outcomeCells(ds).map(v => `<td class="num">${v}</td>`).join("")}</tr>`).join("") + "</tbody>";
+
+  // цикл
+  const cyc = F.filter(n => !D.win.includes(n)).map(n => {
+    const si = D.nbStages.indexOf(n);
+    const done = [], now = [];
+    A.forEach(d => d.segs.forEach(([s, b, e]) => { if (s !== si) return; if (e) done.push((e - b) / DAYS); else if (d.out === "work") now.push((D.now - b) / DAYS); }));
+    return [n, done, now];
+  });
+  const mx = Math.max(1, ...cyc.map(([, done]) => med(done) || 0));
+  $("cycTbl").innerHTML = `<thead><tr><th>Этап</th><th class="num">Прошли: медиана дней</th><th class="num">среднее</th><th class="num">сделок</th><th class="num">Сейчас: медиана дней</th><th class="num">сделок</th></tr></thead><tbody>` +
+    cyc.map(([n, done, now]) => `<tr><td>${esc(n)}</td><td class="num">${dd(med(done))}<span class="mini" style="width:${(med(done) || 0) / mx * 80}px"></span></td><td class="num">${done.length ? dd(done.reduce((a, b) => a + b, 0) / done.length) : "—"}</td><td class="num">${done.length}</td><td class="num">${dd(med(now))}</td><td class="num">${now.length}</td></tr>`).join("") + "</tbody>";
+
+  // когорты
+  const coh = {}; A.forEach(d => (coh[per(d.entry, step)] ||= []).push(d));
+  const keys = Object.keys(coh).sort();
+  const i1 = FI["Первый контакт"], i2 = FI["Участие в тендере"];
+  $("cohTbl").innerHTML = `<thead><tr><th>${step === "q" ? "Квартал" : "Месяц"}</th><th class="num">Новых</th><th class="num">До «Первого контакта»</th><th class="num">До «Участия в тендере»</th><th class="num">В работе</th><th class="num">Выиграли</th><th class="num">Отказ / проигрыш</th><th class="num">Отложены</th><th class="num">Win rate</th></tr></thead><tbody>` +
+    keys.map(k => { const ds = coh[k], o = outcomeCells(ds), r1 = ds.filter(d => d.mx >= i1).length, r2 = ds.filter(d => d.mx >= i2).length;
+      return `<tr><td class="nw">${k}</td><td class="num">${ds.length}</td><td class="num">${r1} <small style="color:var(--ink-3)">${pc(r1, ds.length)}</small></td><td class="num">${r2} <small style="color:var(--ink-3)">${pc(r2, ds.length)}</small></td><td class="num">${o[1]}</td><td class="num">${o[2]}</td><td class="num">${o[3]}</td><td class="num">${o[4]}</td><td class="num">${o[5]}</td></tr>`; }).join("") + "</tbody>";
+
+  // движение по датам переходов
+  const act = {}; const bump = (k, f) => { (act[k] ||= {n: 0, f: 0, w: 0, l: 0})[f]++; };
+  A.forEach(d => {
+    bump(per(d.entry, step), "n");
+    for (let i = 1; i < d.segs.length; i++) {
+      const pn = D.nbStages[d.segs[i - 1][0]], n = D.nbStages[d.segs[i][0]];
+      if (n in FI && pn in FI && FI[n] > FI[pn]) bump(per(d.segs[i][1], step), "f");
+    }
+    if (d.out === "won") bump(per(d.res, step), "w");
+    if (d.out === "lost") bump(per(d.res, step), "l");
+  });
+  const ak = Object.keys(act).sort(), am = Math.max(1, ...ak.flatMap(k => Object.values(act[k])));
+  const bar = (v, col) => `<div class="cell"><div style="width:${v / am * 100}%;background:${col}"></div><span>${v || ""}</span></div>`;
+  $("actChart").innerHTML = ak.length ? ak.map(k => `<div class="act"><div class="n">${k}</div><div class="g">${bar(act[k].n, "var(--muted)")}${bar(act[k].f, "var(--mark)")}${bar(act[k].w, "var(--black)")}${bar(act[k].l, "#b4442c")}</div></div>`).join("") : `<div class="empty">Нет данных.</div>`;
+}
+
+$("dQuick").addEventListener("change", e => {
+  const v = e.target.value, t = new Date(D.now * 1000), iso = x => x.toISOString().slice(0, 10);
+  $("dTo").value = v ? iso(t) : "";
+  $("dFrom").value = !v ? "" : v === "ytd" ? `${t.getFullYear()}-01-01` : iso(new Date(t - v * DAYS * 1000));
+  analytics();
+});
+["dFrom", "dTo", "dStep"].forEach(id => $(id).addEventListener("change", () => { if (id !== "dStep") $("dQuick").value = ""; analytics(); }));
 render();
 </script>
 </body>
