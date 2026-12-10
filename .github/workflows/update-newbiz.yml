@@ -2,7 +2,8 @@ name: Отчёт NewBiz и Отложенный спрос
 
 on:
   schedule:
-    - cron: "27 3 * * *"   # каждый день в 06:27 МСК
+    - cron: "7 4-18 * * 1-5"   # по будням каждый час с 07:07 до 21:07 МСК
+    - cron: "7 6 * * 0,6"      # в выходные раз в день, 09:07 МСК
   workflow_dispatch: {}     # кнопка «Run workflow»
   push:
     branches: [main]
@@ -32,6 +33,17 @@ jobs:
           AMO_TOKEN: ${{ secrets.AMO_TOKEN }}
           AMO_DOMAIN: ${{ vars.AMO_DOMAIN || 'roregroup.amocrm.ru' }}
         run: python3 scripts/newbiz/fetch.py
+      - name: Автоперенос сделок без движения в «Отложенный спрос»
+        if: ${{ vars.AUTO_DEFER == 'on' }}
+        env:
+          AMO_TOKEN: ${{ secrets.AMO_TOKEN }}
+          AMO_DOMAIN: ${{ vars.AMO_DOMAIN || 'roregroup.amocrm.ru' }}
+        run: |
+          python3 scripts/newbiz/auto_defer.py --apply | tee /tmp/defer.log
+          if grep -q "^Перенесено" /tmp/defer.log; then python3 scripts/newbiz/fetch.py; fi
+      - name: Список сделок без движения (без переноса)
+        if: ${{ vars.AUTO_DEFER != 'on' }}
+        run: python3 scripts/newbiz/auto_defer.py
       - name: Сборка отчёта
         run: python3 scripts/newbiz/build.py
       - name: Интерактивный отчёт как файл запуска

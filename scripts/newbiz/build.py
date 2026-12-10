@@ -44,6 +44,31 @@ def agency(cf):
     return vals[0] if vals else ""
 
 
+def num(cf, fid):
+    v = (cf.get(str(fid)) or [None])[0]
+    try:
+        return float(v) if v not in (None, "") else 0.0
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def lead_of(cf):
+    for fid in C.F_LEAD:
+        v = (cf.get(str(fid)) or [None])[0]
+        if v and str(v).strip():
+            return " ".join(str(v).split())
+    return ""
+
+
+def bln(x):
+    """Сумма в человеческом виде: 1,2 млрд / 340 млн / 0."""
+    if not x:
+        return "0"
+    if x >= 1e9:
+        return f"{x / 1e9:,.2f} млрд".replace(".", ",")
+    return f"{x / 1e6:,.0f} млн".replace(",", " ") if x >= 1e7 else f"{x / 1e6:,.1f} млн".replace(".", ",")
+
+
 def is_target(cf):
     fid = S["target_field"]["id"]
     v = cf.get(str(fid)) if fid else None
@@ -123,10 +148,12 @@ for l in S["leads"]:
         "id": l["id"], "name": l["name"], "pipe": C.PIPELINES[pid], "stage": stage, "si": idx,
         "grp": group(pid, sid, stage), "ag": agency(l["cf"]),
         "resp": S["users"].get(str(l["responsible_user_id"]), str(l["responsible_user_id"])),
-        "budget": l["price"], "target": is_target(l["cf"]), "company": ", ".join(c for c in comp if c),
+        "budget": l["price"], "billing": num(l["cf"], C.F_BILLING), "lead": lead_of(l["cf"]),
+        "target": is_target(l["cf"]), "company": ", ".join(c for c in comp if c),
         "created": l["created_at"], "updated": l["updated_at"],
-        "idle": int((NOW - l["updated_at"]) // DAY), **analyze(l),
+        **analyze(l),
     })
+    deals[-1]["idle"] = int((NOW - deals[-1]["since"]) // DAY)
 deals.sort(key=lambda d: (d["pipe"] != "NewBiz", d["si"], -d["updated"]))
 _other = Counter(d["ag"] for d in deals if d["ag"] and d["ag"] not in C.AGENCIES)
 AG_KEYS = C.AGENCIES + [a for a, _ in _other.most_common()] + [""]
@@ -139,99 +166,6 @@ targets = [d for d in deals if d["target"]]
 stale = [d for d in work if d["idle"] >= C.STALE_DAYS]
 gen = datetime.fromisoformat(S["generated_at"]).astimezone(MSK).strftime("%d.%m.%Y %H:%M")
 
-md = []
-w = md.append
-
-
-def stage_table(arr, pid, groups, skip_empty=False):
-    """Этап × агентство: число сделок; последняя колонка — бюджет."""
-    w("| Этап | Всего | " + " | ".join(cell(AG[a]) for a in AG_KEYS) + " | Бюджет, млн ₽ |")
-    w("|---|---:|" + "---:|" * len(AG_KEYS) + "---:|")
-    tot = Counter()
-    for sid, name in S["stages"][str(pid)]:
-        if group(pid, sid, name) not in groups:
-            continue
-        ds = [d for d in arr if d["stage"] == name]
-        if not ds and (skip_empty or name == "Неразобранное"):
-            continue
-        c = Counter(d["ag"] for d in ds)
-        b = sum(d["budget"] for d in ds)
-        tot.update(c)
-        tot["_b"] += b
-        w(f"| {name} | **{len(ds)}** | " + " | ".join(str(c[a] or "") for a in AG_KEYS) + f" | {mln(b)} |")
-    w(f"| **Итого** | **{sum(tot[a] for a in AG_KEYS)}** | "
-      + " | ".join(f"**{tot[a]}**" for a in AG_KEYS) + f" | **{mln(tot['_b'])}** |")
-
-
-def deal_row(d, extra=""):
-    t = " ⚑" if d["target"] else ""
-    return (f"| [{cell(d['name'])}]({AMO}{d['id']}){t} | {cell(AG[d['ag']])} | {cell(d['resp'])} | "
-            f"{rub(d['budget']) if d['budget'] else ''} | {day(d['since'])} | {d['idle']} |{extra}")
-
-
-w("# NewBiz и «Отложенный спрос»: что сейчас в работе")
-w("")
-w(f"Данные amoCRM на **{gen} МСК**. Отчёт обновляется сам каждый день. "
-  f"[Интерактивная страница](https://mtarlykova-dev.github.io/rore-report-conf2026/newbiz.html) — "
-  "с фильтрами по агентству, этапу, ответственному и поиском.")
-w("")
-w(f"- **В работе в NewBiz — {len(work)}**, бюджет {mln(sum(d['budget'] for d in work))} млн ₽ "
-  f"(бюджет указан в {sum(1 for d in work if d['budget'])} из них).")
-w(f"- С итогом, но ещё не закрыты (этапы «Выигрыш тендера» и «Отказ»): "
-  f"**{sum(1 for d in NB if d['grp'] == 'result')}**. Закрыты: контракт — "
-  f"**{sum(1 for d in NB if d['grp'] == 'won')}**, проигрыш — **{sum(1 for d in NB if d['grp'] == 'lost')}**.")
-w(f"- **В «Отложенном спросе» — {len(DEF)}.**")
-tf = S["target_field"]
-w(f"- **Плановых таргетов 2027 — {len(targets)}** (раздел 1)" + ("" if tf["id"] else " — поле-флажок в amoCRM не найдено") + ".")
-w(f"- Сделок в работе без агентства — **{sum(1 for d in work if not d['ag'])}**; "
-  f"без изменений больше {C.STALE_DAYS} дней — **{len(stale)}** (кандидаты в «Отложенный спрос»).")
-w("")
-w("## 1. Плановые таргеты 2027")
-w("")
-w(f"Сделки с флажком «{tf['name'] or C.F_TARGET_NAME}» — ключевые клиенты, которых хотим получить в 2027 году. "
-  "Входящие тендеры и брифы (сделки «… 2027» без флажка) сюда не входят.")
-w("")
-if targets:
-    t_work = [d for d in targets if d["grp"] == "work"]
-    tb = sum(d["budget"] for d in t_work)
-    w(f"Всего **{len(targets)}**: в работе **{len(t_work)}**, с итогом **{len(targets) - len(t_work)}**. "
-      + (f"Бюджет в работе — {mln(tb)} млн ₽." if tb else "Бюджет у таргетов в работе не указан."))
-    w("")
-    w("**По агентствам:** " + ", ".join(f"{AG[a]} — {n}" for a in AG_KEYS
-                                         if (n := sum(1 for d in targets if d["ag"] == a))) + ".")
-    w("")
-    for pid, pname in C.PIPELINES.items():
-        tp = [d for d in targets if d["pipe"] == pname]
-        if tp:
-            w(f"**{pname}**")
-            w("")
-            stage_table(tp, pid, {"work", "result", "won", "lost"}, skip_empty=True)
-            w("")
-    w("| Сделка | Агентство | Ответственный | Бюджет, ₽ | На этапе с | Дней без изменений | Воронка / этап |")
-    w("|---|---|---|---:|---|---:|---|")
-    for d in targets:
-        w(deal_row(d, f" {d['pipe']} / {d['stage']} |"))
-else:
-    w("Флажок пока не стоит ни у одной сделки.")
-w("")
-w("## 2. NewBiz: сделки в работе по этапам и агентствам")
-w("")
-stage_table(NB, C.NB_PIPELINE_ID, {"work"})
-w("")
-w("## 3. NewBiz: итоги")
-w("")
-stage_table(NB, C.NB_PIPELINE_ID, {"result", "won", "lost"})
-w("")
-w("«Выигрыш тендера» и «Отказ» — этапы с известным итогом, которые ещё не переведены в «Контракт заключен» / "
-  "«Проигрыш». По плану встречи их нужно передвинуть на актуальные этапы.")
-w("")
-w("## 4. «Отложенный спрос» по этапам")
-w("")
-if DEF:
-    stage_table(DEF, C.DEF_PIPELINE_ID, {"work", "result", "won", "lost"})
-else:
-    w("Сделок пока нет: неактивные сделки ещё не переносили.")
-w("")
 # ---------------------------------------------------------------- конверсии, цикл, срезы
 A = [d for d in deals if d["nb"]]   # все, кто был в NewBiz (включая перенесённых в «Отложенный спрос»)
 KIND = {"out": "Зашли сами (появились на этапах по «Прогрев» включительно)", "in": "Сразу тендер / бриф (с «Подготовки к тендеру» и дальше)",
@@ -268,7 +202,245 @@ def period(ts, q=True):
     return f"{t.year} Q{(t.month - 1) // 3 + 1}" if q else t.strftime("%Y-%m")
 
 
-w("## 5. Конверсии")
+
+# ---------------------------------------------------------------- деньги, прогноз, отложенный спрос
+FUNNEL_WORK = [n for n in C.FUNNEL if n not in C.WIN_STAGES]
+# Вероятность выигрыша с этапа — по истории закрытых сделок: среди дошедших до этапа и получивших
+# итог (выиграли / отказ или проигрыш) доля выигравших. Перенесённые в «Отложенный спрос» не учитываются.
+PROB = {}
+for k, n in enumerate(C.FUNNEL):
+    closed = [d for d in A if d["mx"] >= k and d["out"] in ("won", "lost")]
+    PROB[n] = (sum(d["out"] == "won" for d in closed) / len(closed), len(closed)) if len(closed) >= 5 else (None, len(closed))
+for d in deals:
+    p_ = PROB.get(d["stage"], (None, 0))[0] if d["grp"] == "work" else None
+    d["prob"] = p_
+    d["wbill"] = d["billing"] * p_ if p_ is not None else 0
+
+# Переносы NewBiz → «Отложенный спрос» (из истории смен воронки)
+NAME_BY_ID = {l["id"]: l for l in S["leads"]}
+DEFER_MOVES = []   # [id, ts, этап NewBiz, откуда ушла]
+for l in S["leads"]:
+    for ts, bp, bs, ap, as_ in l.get("history") or []:
+        if bp == NB_PID and ap == DEF_PID:
+            DEFER_MOVES.append([l["id"], ts, NB_NAMES.get(bs, str(bs))])
+DEFER_MOVES.sort(key=lambda x: x[1])
+DBY = {d["id"]: d for d in deals}
+
+
+def money_by_stage(arr):
+    """[(этап, сделок, биллинг, с биллингом, revenue, с revenue, взвешенный биллинг, вероятность)] по рабочим этапам."""
+    out = []
+    for n in [n for n in NB_LIST if n not in C.RESULT_STAGES and n not in C.WIN_STAGES and n not in C.LOSS_STAGES]:
+        ds = [d for d in arr if d["stage"] == n and d["grp"] == "work" and d["pipe"] == "NewBiz"]
+        if not ds and n == "Неразобранное":
+            continue
+        out.append((n, len(ds), sum(d["billing"] for d in ds), sum(1 for d in ds if d["billing"]),
+                    sum(d["budget"] for d in ds), sum(1 for d in ds if d["budget"]),
+                    sum(d["wbill"] for d in ds), PROB.get(n, (None, 0))[0]))
+    return out
+
+
+def money_table(arr):
+    rows = money_by_stage(arr)
+    w("| Этап | Сделок | Биллинг, ₽ | заполнен | Revenue, ₽ | заполнен | Шанс выигрыша | Биллинг × шанс, ₽ |")
+    w("|---|---:|---:|---:|---:|---:|---:|---:|")
+    T = [0] * 6
+    for n, c, b, bc, r, rc, wb, p_ in rows:
+        w(f"| {n} | {c} | {bln(b)} | {bc}/{c} | {bln(r)} | {rc}/{c} | {pc(p_, 1) if p_ is not None else '—'} | {bln(wb)} |")
+        for i, v in enumerate((c, b, bc, r, rc, wb)):
+            T[i] += v
+    w(f"| **Весь пайплайн** | **{T[0]}** | **{bln(T[1])}** | {T[2]}/{T[0]} | **{bln(T[3])}** | {T[4]}/{T[0]} | | **{bln(T[5])}** |")
+
+
+ON_STAGE = {"Неразобранное": "в неразобранном", "Исследование": "на исследовании", "Таргет": "на таргете",
+            "Первый контакт": "на первом контакте", "Встреча назначена": "на встрече", "Прогрев": "на прогреве",
+            "Подготовка к тендеру": "в подготовке к тендеру", "Участие в тендере": "в тендере"}
+
+
+def pipeline_phrase(arr, who):
+    rows = [r for r in money_by_stage(arr) if r[1]]
+    tot = sum(r[2] for r in rows)
+    parts = ", ".join(f"{ON_STAGE.get(n, '«' + n + '»')} — {bln(b)}" for n, c, b, *_ in rows if b)
+    nob = sum(r[1] - r[3] for r in rows)
+    return (f"В пайплайне {who} **{bln(tot)} ₽ биллинга** в {sum(r[1] for r in rows)} сделках: {parts or 'биллинг не заполнен'}."
+            + (f" Сделок без биллинга — {nob}, они в сумму не попали." if nob else ""))
+
+
+def full_cycle(ds):
+    xs = sorted((d["res"] - d["entry"]) / DAY for d in ds if d["out"] == "won" and d["res"] and d["res"] > d["entry"])
+    if not xs:
+        return None
+    q = lambda f: xs[min(len(xs) - 1, int(f * (len(xs) - 1) + 0.5))]
+    return {"n": len(xs), "med": med(xs), "p25": q(.25), "p75": q(.75), "avg": sum(xs) / len(xs)}
+
+md = []
+w = md.append
+
+
+def stage_table(arr, pid, groups, skip_empty=False):
+    """Этап × агентство: число сделок; последняя колонка — бюджет."""
+    w("| Этап | Всего | " + " | ".join(cell(AG[a]) for a in AG_KEYS) + " | Бюджет, млн ₽ |")
+    w("|---|---:|" + "---:|" * len(AG_KEYS) + "---:|")
+    tot = Counter()
+    for sid, name in S["stages"][str(pid)]:
+        if group(pid, sid, name) not in groups:
+            continue
+        ds = [d for d in arr if d["stage"] == name]
+        if not ds and (skip_empty or name == "Неразобранное"):
+            continue
+        c = Counter(d["ag"] for d in ds)
+        b = sum(d["budget"] for d in ds)
+        tot.update(c)
+        tot["_b"] += b
+        w(f"| {name} | **{len(ds)}** | " + " | ".join(str(c[a] or "") for a in AG_KEYS) + f" | {mln(b)} |")
+    w(f"| **Итого** | **{sum(tot[a] for a in AG_KEYS)}** | "
+      + " | ".join(f"**{tot[a]}**" for a in AG_KEYS) + f" | **{mln(tot['_b'])}** |")
+
+
+def deal_row(d, extra=""):
+    t = " ⚑" if d["target"] else ""
+    return (f"| [{cell(d['name'])}]({AMO}{d['id']}){t} | {cell(AG[d['ag']])} | {cell(d['resp'])} | "
+            f"{rub(d['budget']) if d['budget'] else ''} | {day(d['since'])} | {d['idle']} |{extra}")
+
+
+w("# NewBiz и «Отложенный спрос»: что сейчас в работе")
+w("")
+w(f"Данные amoCRM на **{gen} МСК**. Отчёт обновляется сам каждый час в рабочее время. "
+  f"[Интерактивная страница](https://mtarlykova-dev.github.io/rore-report-conf2026/newbiz.html) — "
+  "с фильтрами по агентству, этапу, ответственному и поиском, вкладка [DARR](https://mtarlykova-dev.github.io/rore-report-conf2026/newbiz.html#darr).")
+w("")
+w("> " + pipeline_phrase(deals, "NewBiz"))
+w("")
+w(f"- **В работе в NewBiz — {len(work)}**, бюджет {mln(sum(d['budget'] for d in work))} млн ₽ "
+  f"(бюджет указан в {sum(1 for d in work if d['budget'])} из них).")
+w(f"- С итогом, но ещё не закрыты (этапы «Выигрыш тендера» и «Отказ»): "
+  f"**{sum(1 for d in NB if d['grp'] == 'result')}**. Закрыты: контракт — "
+  f"**{sum(1 for d in NB if d['grp'] == 'won')}**, проигрыш — **{sum(1 for d in NB if d['grp'] == 'lost')}**.")
+w(f"- **В «Отложенном спросе» — {len(DEF)}.**")
+tf = S["target_field"]
+w(f"- **Плановых таргетов 2027 — {len(targets)}** (раздел «Плановые таргеты 2027»)" + ("" if tf["id"] else " — поле-флажок в amoCRM не найдено") + ".")
+w(f"- Сделок в работе без агентства — **{sum(1 for d in work if not d['ag'])}**; "
+  f"без движения по этапам {C.STALE_DAYS}+ дней — **{len(stale)}** (должны уйти в «Отложенный спрос»).")
+w(f"- Ушло в «Отложенный спрос» за 30 дней — **{sum(1 for m in DEFER_MOVES if NOW - m[1] <= 30 * DAY)}**, "
+  f"за 90 дней — **{sum(1 for m in DEFER_MOVES if NOW - m[1] <= 90 * DAY)}**.")
+w("")
+
+# ---------------------------------------------------------------- DARR
+FA = C.FOCUS_AGENCY
+FD = [d for d in deals if d["ag"] == FA]
+FW = [d for d in FD if d["grp"] == "work" and d["pipe"] == "NewBiz"]
+w(f"## {FA}")
+w("")
+w("> " + pipeline_phrase(FD, FA))
+w("")
+w(f"Сделки с «{FA}» в поле «Агентство». Шанс выигрыша — доля выигранных среди закрытых сделок NewBiz, дошедших до этапа "
+  "(по всей воронке, по истории). «Биллинг × шанс» — ожидаемый биллинг, грубый прогноз.")
+w("")
+money_table(FD)
+w("")
+fc = full_cycle([d for d in A if d["ag"] == FA])
+fc_all = full_cycle(A)
+if fc:
+    w(f"**Полный цикл {FA}** — от появления в NewBiz до выигрыша: медиана **{dd(fc['med'])} дн.**, "
+      f"у половины сделок от {dd(fc['p25'])} до {dd(fc['p75'])} дн. (выигранных: {fc['n']}). "
+      + (f"По всей воронке — медиана {dd(fc_all['med'])} дн." if fc_all else ""))
+    w("")
+w(f"### {FA}: кто лидирует сделки в работе")
+w("")
+w("Лид — поле «Питч-лид», если пусто — «Лид проекта» или «Питч лидер». Ответственный — ответственный в amoCRM.")
+w("")
+w(f"| Лид | Сделок | Биллинг, ₽ | Revenue, ₽ | Без движения {C.STALE_DAYS}+ дн. | Ответственные |")
+w("|---|---:|---:|---:|---:|---|")
+byl = defaultdict(list)
+for d in FW:
+    byl[d["lead"] or C.NO_LEAD].append(d)
+for k, ds in sorted(byl.items(), key=lambda x: (x[0] == C.NO_LEAD, -sum(d["billing"] for d in x[1]))):
+    rs = ", ".join(f"{r} ({n})" for r, n in Counter(d["resp"] for d in ds).most_common())
+    w(f"| {cell(k)} | {len(ds)} | {bln(sum(d['billing'] for d in ds))} | {bln(sum(d['budget'] for d in ds))} | "
+      f"{sum(d['idle'] >= C.STALE_DAYS for d in ds)} | {cell(rs)} |")
+w("")
+w(f"### {FA}: сделки в работе")
+w("")
+w(f"| Сделка | Этап | Лид | Ответственный | Биллинг, ₽ | Revenue, ₽ | Дней без движения |")
+w("|---|---|---|---|---:|---:|---:|")
+for d in sorted(FW, key=lambda d: (d["si"], -d["billing"])):
+    w(f"| [{cell(d['name'])}]({AMO}{d['id']}){' ⚑' if d['target'] else ''} | {d['stage']} | {cell(d['lead'] or '—')} | "
+      f"{cell(d['resp'])} | {rub(d['billing']) if d['billing'] else ''} | {rub(d['budget']) if d['budget'] else ''} | "
+      f"{d['idle']}{' ⚠' if d['idle'] >= C.STALE_DAYS else ''} |")
+w("")
+
+# ---------------------------------------------------------------- деньги и отложенный спрос по всей воронке
+w("## Деньги по этапам: вся воронка NewBiz")
+w("")
+money_table(deals)
+w("")
+w("## Отложенный спрос: сколько туда уходит")
+w("")
+w("Переносы из NewBiz в «Отложенный спрос» по датам перехода (из истории amoCRM).")
+w("")
+mon = defaultdict(Counter)
+for lid, ts, frm in DEFER_MOVES:
+    d = DBY.get(lid)
+    mon[period(ts, False)]["all"] += 1
+    if d and d["ag"] == FA:
+        mon[period(ts, False)]["f"] += 1
+w(f"| Месяц | Ушло в отложенный спрос | из них {FA} |")
+w("|---|---:|---:|")
+for m in sorted(mon)[-12:]:
+    w(f"| {m} | {mon[m]['all']} | {mon[m]['f']} |")
+w("")
+w("| С какого этапа ушли | Сделок | из них " + FA + " |")
+w("|---|---:|---:|")
+for st, n in Counter(m[2] for m in DEFER_MOVES).most_common():
+    w(f"| {st} | {n} | {sum(1 for m in DEFER_MOVES if m[2] == st and DBY.get(m[0], {}).get('ag') == FA)} |")
+w("")
+w("## Плановые таргеты 2027")
+w("")
+w(f"Сделки с флажком «{tf['name'] or C.F_TARGET_NAME}» — ключевые клиенты, которых хотим получить в 2027 году. "
+  "Входящие тендеры и брифы (сделки «… 2027» без флажка) сюда не входят.")
+w("")
+if targets:
+    t_work = [d for d in targets if d["grp"] == "work"]
+    tb = sum(d["budget"] for d in t_work)
+    w(f"Всего **{len(targets)}**: в работе **{len(t_work)}**, с итогом **{len(targets) - len(t_work)}**. "
+      + (f"Бюджет в работе — {mln(tb)} млн ₽." if tb else "Бюджет у таргетов в работе не указан."))
+    w("")
+    w("**По агентствам:** " + ", ".join(f"{AG[a]} — {n}" for a in AG_KEYS
+                                         if (n := sum(1 for d in targets if d["ag"] == a))) + ".")
+    w("")
+    for pid, pname in C.PIPELINES.items():
+        tp = [d for d in targets if d["pipe"] == pname]
+        if tp:
+            w(f"**{pname}**")
+            w("")
+            stage_table(tp, pid, {"work", "result", "won", "lost"}, skip_empty=True)
+            w("")
+    w("| Сделка | Агентство | Ответственный | Бюджет, ₽ | На этапе с | Дней без движения | Воронка / этап |")
+    w("|---|---|---|---:|---|---:|---|")
+    for d in targets:
+        w(deal_row(d, f" {d['pipe']} / {d['stage']} |"))
+else:
+    w("Флажок пока не стоит ни у одной сделки.")
+w("")
+w("## NewBiz: сделки в работе по этапам и агентствам")
+w("")
+stage_table(NB, C.NB_PIPELINE_ID, {"work"})
+w("")
+w("## NewBiz: итоги")
+w("")
+stage_table(NB, C.NB_PIPELINE_ID, {"result", "won", "lost"})
+w("")
+w("«Выигрыш тендера» и «Отказ» — этапы с известным итогом, которые ещё не переведены в «Контракт заключен» / "
+  "«Проигрыш». По плану встречи их нужно передвинуть на актуальные этапы.")
+w("")
+w("## «Отложенный спрос» по этапам")
+w("")
+if DEF:
+    stage_table(DEF, C.DEF_PIPELINE_ID, {"work", "result", "won", "lost"})
+else:
+    w("Сделок пока нет: неактивные сделки ещё не переносили.")
+w("")
+w("## Конверсии")
 w("")
 w(f"Все сделки, которые были в NewBiz: **{len(A)}** (вместе с перенесёнными в «Отложенный спрос»). "
   "«Дошли до этапа» — были на нём или на любом более позднем: входящий тендер, заведённый сразу на «Участие в тендере», "
@@ -302,7 +474,7 @@ ds = [d for d in A if d["target"]]
 if ds:
     w("| Плановые таргеты 2027 | " + " | ".join(map(str, outcome_row(ds))) + " |")
 w("")
-w("## 6. Цикл сделки")
+w("## Цикл сделки")
 w("")
 w("Сколько дней сделки проводят на каждом этапе. «Прошли этап» — сделка на нём была и ушла дальше или в итог; "
   "«сейчас на этапе» — сколько дней сделки в работе уже на нём стоят.")
@@ -320,7 +492,7 @@ w(f"От появления в NewBiz до выигрыша — медиана *
   f"до отказа или проигрыша — **{dd(med(cyc_l))} дн.** ({len(cyc_l)}). "
   "Сделки, заведённые сразу с итогом, дают 0 дней.")
 w("")
-w("## 7. Срезы по датам")
+w("## Срезы по датам")
 w("")
 w("### По кварталу появления в NewBiz")
 w("")
@@ -357,7 +529,7 @@ for m in sorted(act)[-12:]:
     c = act[m]
     w(f"| {m} | {c['new']} | {c['fwd']} | {c['won']} | {c['lost']} |")
 w("")
-w("## 8. Ответственные: сделки в работе")
+w("## Ответственные: сделки в работе")
 w("")
 by_resp = defaultdict(list)
 for d in work:
@@ -369,20 +541,20 @@ for r, ds in sorted(by_resp.items(), key=lambda x: -len(x[1])):
     c = Counter(d["stage"] for d in ds)
     w(f"| {cell(r)} | **{len(ds)}** | " + " | ".join(str(c[s] or "") for s in stage_names) + " |")
 w("")
-w("## 9. Сделки в работе")
+w("## Сделки в работе")
 w("")
-w("⚑ — плановый таргет 2027. «Дней без изменений» — с последнего изменения сделки в amoCRM.")
+w("⚑ — плановый таргет 2027. «Дней без движения» — с последнего изменения сделки в amoCRM.")
 for name in stage_names:
     ds = [d for d in work if d["stage"] == name]
     w("")
     w(f"### {name} — {len(ds)}")
     w("")
-    w("| Сделка | Агентство | Ответственный | Бюджет, ₽ | На этапе с | Дней без изменений |")
+    w("| Сделка | Агентство | Ответственный | Бюджет, ₽ | На этапе с | Дней без движения |")
     w("|---|---|---|---:|---|---:|")
     for d in ds:
         w(deal_row(d))
 w("")
-w("## 10. Что навести в порядке")
+w("## Что навести в порядке")
 w("")
 no_ag = [d for d in work if not d["ag"]]
 w(f"**Агентство не указано — {len(no_ag)}** (в работе):")
@@ -390,25 +562,30 @@ w("")
 for d in no_ag:
     w(f"- [{cell(d['name'])}]({AMO}{d['id']}) — {d['stage']}, {d['resp']}")
 w("")
-w(f"**Без изменений больше {C.STALE_DAYS} дней — {len(stale)}** (кандидаты в «Отложенный спрос»):")
+w(f"**Без движения по этапам {C.STALE_DAYS}+ дней — {len(stale)}** (кандидаты в «Отложенный спрос»):")
 w("")
 for d in sorted(stale, key=lambda d: -d["idle"]):
     w(f"- [{cell(d['name'])}]({AMO}{d['id']}) — {d['stage']}, {d['resp']}, {d['idle']} дн.")
 w("")
 w("---")
-w("Обновляется GitHub Actions раз в сутки и по кнопке *Run workflow* (workflow «Отчёт NewBiz»). "
+w("Обновляется GitHub Actions каждый час в рабочее время и по кнопке *Run workflow* (workflow «Отчёт NewBiz»). "
   "Настройки — `scripts/newbiz/config.py`.")
 (ROOT / "NEWBIZ.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
 # ---------------------------------------------------------------- docs/newbiz.html
-KEYS = ["id", "name", "pipe", "stage", "si", "grp", "ag", "resp", "budget", "target", "since", "updated", "idle"]
+KEYS = ["id", "name", "pipe", "stage", "si", "grp", "ag", "resp", "budget", "target", "since", "updated", "idle",
+        "billing", "lead", "prob", "wbill"]
 payload = {
     "generated": gen, "amo": AMO, "agKeys": AG_KEYS, "ag": AG, "staleDays": C.STALE_DAYS,
     "stages": {C.PIPELINES[int(p)]: [n for _, n in lst] for p, lst in S["stages"].items()},
     "targetField": tf["name"] or C.F_TARGET_NAME, "keys": KEYS,
     "deals": [[d[k] for k in KEYS] for d in deals],
     "funnel": C.FUNNEL, "win": sorted(C.WIN_STAGES), "loss": sorted(C.LOSS_STAGES), "nbStages": NB_LIST,
-    "kindNames": KIND, "now": NOW,
+    "kindNames": KIND, "now": NOW, "focus": C.FOCUS_AGENCY, "noLead": C.NO_LEAD,
+    "prob": {n: [p_, c] for n, (p_, c) in PROB.items()},
+    "workStages": [r[0] for r in money_by_stage([])],
+    "deferMoves": DEFER_MOVES,   # [id сделки, дата, с какого этапа NewBiz]
+    "repo": "mtarlykova-dev/rore-report-conf2026",
     # аналитика пути: id → [entry, out, res, mx, kind, first[по FUNNEL], segs[[idx этапа NB, начало, конец]]]
     "path": {d["id"]: [d["entry"], d["out"], d["res"], d["mx"], d["kind"],
                        [d["first"].get(n) for n in C.FUNNEL],
