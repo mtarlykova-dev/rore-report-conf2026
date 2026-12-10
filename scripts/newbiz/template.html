@@ -108,6 +108,22 @@ footer{color:var(--ink-3);font-size:12px;text-align:center;padding:10px 0 30px}
 .act .g div{height:14px;border-radius:0 4px 4px 0;min-width:1px;position:relative}
 .act .g span{font-size:11px;color:var(--ink-2);margin-left:4px;white-space:nowrap}
 .act .cell{display:flex;align-items:center}
+.tabs{display:flex;gap:6px;margin:6px 0 18px;border-bottom:1px solid var(--line)}
+.tabs a{padding:10px 18px;font-weight:700;color:var(--ink-2);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--black);border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.chips .t{font-size:13px;color:var(--ink-2);margin-right:4px;min-width:110px}
+.chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--ink)}
+.chips button small{color:var(--ink-3);margin-left:4px}
+.chips button.on{background:var(--black);color:#fff;border-color:var(--black)}
+.chips button.on small{color:#cfcfcf}
+.phrase{font-size:19px;line-height:1.5;font-weight:500}
+.phrase b{font-weight:800}
+.copy{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;cursor:pointer;color:var(--ink-2);margin-top:10px}
+.mrow td .bar{display:inline-block;height:8px;background:var(--mark);border-radius:0 4px 4px 0;vertical-align:middle;margin-left:8px}
+.fresh{font-size:12px;color:var(--ink-3);margin-top:-8px;margin-bottom:14px}
+.fresh a{color:var(--gold-ink)}
+.warn{color:#b4442c}
 .empty{color:var(--ink-3);padding:14px 6px}
 @media (max-width:760px){.sbar{grid-template-columns:120px 1fr 44px}.sbar .b{display:none}}
 </style>
@@ -122,10 +138,24 @@ footer{color:var(--ink-3);font-size:12px;text-align:center;padding:10px 0 30px}
   <h1>NewBiz и <em>Отложенный&nbsp;спрос</em></h1>
   <p class="lead">Что сейчас в работе и на каких этапах. Разбивка по полю «Агентство» (DARR, ROI MEDIA, STARTEAM и др.), плановые таргеты 2027.</p>
 
+  <nav class="tabs" id="tabs"><a href="#all" data-t="all">Вся воронка</a><a href="#darr" data-t="focus" id="tabFocus"></a></nav>
+  <p class="fresh" id="fresh"></p>
+
+  <div class="card" id="focusCard">
+    <div class="chips" id="leadChips"></div>
+    <div class="chips" id="respChips"></div>
+  </div>
+
+  <div class="card">
+    <h2 id="phraseH">Пайплайн одной фразой</h2>
+    <div class="phrase" id="phrase"></div>
+    <button class="copy" id="copyPhrase">Скопировать</button>
+  </div>
+
   <div class="filters">
     <label>Воронка <select id="fPipe"></select></label>
-    <label>Агентство <select id="fAg"></select></label>
-    <label>Ответственный <select id="fResp"></select></label>
+    <label id="fAgL">Агентство <select id="fAg"></select></label>
+    <label id="fRespL">Ответственный <select id="fResp"></select></label>
     <label><input type="checkbox" id="fTarget"> только таргеты 2027</label>
     <label><input type="checkbox" id="fRes"> показать сделки с итогом</label>
   </div>
@@ -138,6 +168,22 @@ footer{color:var(--ink-3);font-size:12px;text-align:center;padding:10px 0 30px}
     <div class="stats" id="tStats"></div>
     <div id="tStages"></div>
     <table id="tTbl" style="margin-top:14px"></table>
+  </div>
+
+  <div class="card">
+    <h2>Деньги по этапам</h2>
+    <p class="cap">Сделки в работе в NewBiz. Биллинг — поле «Биллинг», Revenue — бюджет сделки. «Шанс» — доля выигранных среди закрытых сделок, дошедших до этапа (по истории всей воронки). «Биллинг × шанс» — ожидаемый биллинг для прогноза.</p>
+    <table id="moneyTbl"></table>
+  </div>
+
+  <div class="card">
+    <h2>Отложенный спрос: сколько туда уходит</h2>
+    <p class="cap" id="defCap"></p>
+    <div class="tiles" id="defTiles" style="margin-top:6px"></div>
+    <div id="defChart"></div>
+    <table id="defFrom" style="margin-top:14px"></table>
+    <h2 style="margin-top:24px;font-size:16px" id="staleH"></h2>
+    <table id="staleTbl"></table>
   </div>
 
   <div class="card">
@@ -216,9 +262,18 @@ $("legend").innerHTML = D.agKeys.map(a => `<span><i style="background:${COL[a]}"
 
 let sortKey = "si", sortDir = 1, stageSel = "*";
 
+let TAB = location.hash === "#darr" ? "focus" : "all", leadSel = "*", respSel = "*";
+const agSel = () => TAB === "focus" ? D.focus : $("fAg").value;
+const leadOf = d => d.lead || D.noLead;
+// Общий фильтр: агентство (на вкладке DARR — всегда DARR), ответственный, лид, «только таргеты»
+function match(d, noTarget) {
+  const a = agSel(), r = TAB === "focus" ? respSel : $("fResp").value;
+  return (a === "*" || d.ag === a) && (r === "*" || d.resp === r) && (TAB !== "focus" || leadSel === "*" || leadOf(d) === leadSel)
+    && (noTarget || !$("fTarget").checked || d.target);
+}
 function base() {
-  const p = $("fPipe").value, a = $("fAg").value, r = $("fResp").value;
-  return deals.filter(d => d.pipe === p && (a === "*" || d.ag === a) && (r === "*" || d.resp === r) && (!$("fTarget").checked || d.target));
+  const p = $("fPipe").value;
+  return deals.filter(d => d.pipe === p && match(d));
 }
 
 function render() {
@@ -226,10 +281,11 @@ function render() {
   const B = arr => arr.reduce((s, d) => s + d.budget, 0);
   const tiles = [
     [work.length, "В работе", "сделок на рабочих этапах", true],
-    [mln(B(work)), "Бюджет в работе, млн ₽", `указан в ${work.filter(d => d.budget).length} сделках`],
+    [big(work.reduce((s, d) => s + d.billing, 0)), "Биллинг в работе, ₽", `заполнен в ${work.filter(d => d.billing).length} из ${work.length}`],
+    [big(B(work)), "Revenue в работе, ₽", `заполнен в ${work.filter(d => d.budget).length} из ${work.length}`],
     [all.filter(d => d.target).length, "Таргеты 2027", "флажок «" + D.targetField + "»"],
     [work.filter(d => !d.ag).length, "Без агентства", "в работе"],
-    [work.filter(d => d.idle >= D.staleDays).length, `Без изменений ${D.staleDays}+ дн.`, "кандидаты в отложенный спрос"],
+    [work.filter(d => d.idle >= D.staleDays).length, `Без движения ${D.staleDays}+ дн.`, "должны уйти в отложенный спрос"],
   ];
   $("tiles").innerHTML = tiles.map(([v, l, s, dark]) => `<div class="tile${dark ? " dark" : ""}"><div class="v">${v}</div><div class="l">${l}</div><div class="s">${s}</div></div>`).join("");
 
@@ -249,6 +305,9 @@ function render() {
 
   targets();
   analytics();
+  focusBits();
+  money();
+  deferred();
   opt($("fStage"), [["*", "Все этапы"], ...stages.filter(s => shown.some(d => d.stage === s)).map(s => [s, s])]);
   if (![...$("fStage").options].some(o => o.value === stageSel)) stageSel = "*";
   $("fStage").value = stageSel;
@@ -257,8 +316,8 @@ function render() {
 
 function targets() {
   // Все воронки; фильтры агентства и ответственного учитываются, чекбоксы — нет.
-  const a = $("fAg").value, r = $("fResp").value;
-  const ts = deals.filter(d => d.target && (a === "*" || d.ag === a) && (r === "*" || d.resp === r));
+  const a = agSel(), r = $("fResp").value;
+  const ts = deals.filter(d => d.target && match(d, true));
   const work = ts.filter(d => d.grp === "work"), B = arr => arr.reduce((s, d) => s + d.budget, 0);
   $("tCap").textContent = `Сделки с флажком «${D.targetField}» — ключевые клиенты на 2027 год, во всех воронках. Входящие тендеры и брифы без флажка сюда не входят.`;
   const byAg = D.agKeys.map(k => [D.ag[k], ts.filter(d => d.ag === k).length]).filter(x => x[1]);
@@ -284,23 +343,23 @@ function targets() {
     rows.map(d => `<tr><td><a href="${D.amo}${d.id}" target="_blank">${esc(d.name)}</a></td><td class="nw">${esc(d.pipe === "NewBiz" ? d.stage : d.pipe + " / " + d.stage)}</td><td class="nw">${esc(D.ag[d.ag] ?? d.ag)}</td><td>${esc(d.resp)}</td><td class="num">${rub(d.budget)}</td><td class="num${d.grp === "work" && d.idle >= D.staleDays ? " idle" : ""}">${d.idle}</td></tr>`).join("") + "</tbody>";
 }
 
-const COLS = [["name", "Сделка"], ["stage", "Этап"], ["ag", "Агентство"], ["resp", "Ответственный"], ["budget", "Бюджет, ₽", 1], ["since", "На этапе с", 1], ["idle", "Дней без изм.", 1]];
+const COLS = [["name", "Сделка"], ["stage", "Этап"], ["ag", "Агентство"], ["lead", "Лид"], ["resp", "Ответственный"], ["billing", "Биллинг, ₽", 1], ["budget", "Revenue, ₽", 1], ["since", "На этапе с", 1], ["idle", "Дней без движения", 1]];
 function table(shown) {
   const q = $("q").value.trim().toLowerCase();
-  let rows = shown.filter(d => (stageSel === "*" || d.stage === stageSel) && (!q || (d.name + " " + d.resp).toLowerCase().includes(q)));
+  let rows = shown.filter(d => (stageSel === "*" || d.stage === stageSel) && (!q || (d.name + " " + d.resp + " " + d.lead).toLowerCase().includes(q)));
   rows.sort((a, b) => {
     const x = a[sortKey], y = b[sortKey];
     const c = typeof x === "number" ? x - y : String(x).localeCompare(String(y), "ru");
     return (c || a.si - b.si || b.updated - a.updated) * sortDir;
   });
   $("tbl").innerHTML = `<thead><tr>${COLS.map(([k, t, n]) => `<th class="${n ? "num" : ""}" data-k="${k}">${t}${sortKey === k ? (sortDir > 0 ? " ↑" : " ↓") : ""}</th>`).join("")}</tr></thead><tbody>` +
-    rows.map(d => `<tr><td><a href="${D.amo}${d.id}" target="_blank">${esc(d.name)}</a>${d.target ? ' <span class="flag" title="Плановый таргет 2027">⚑</span>' : ""}</td><td class="nw">${esc(d.stage)}</td><td class="nw">${esc(D.ag[d.ag] ?? d.ag)}</td><td>${esc(d.resp)}</td><td class="num">${rub(d.budget)}</td><td class="num">${dt(d.since)}</td><td class="num${d.grp === "work" && d.idle >= D.staleDays ? " idle" : ""}">${d.idle}</td></tr>`).join("") + "</tbody>";
-  $("tnote").textContent = rows.length ? `Показано: ${rows.length}. ⚑ — плановый таргет 2027; красным — в работе без изменений ${D.staleDays}+ дней.` : "Ничего не найдено.";
+    rows.map(d => `<tr><td><a href="${D.amo}${d.id}" target="_blank">${esc(d.name)}</a>${d.target ? ' <span class="flag" title="Плановый таргет 2027">⚑</span>' : ""}</td><td class="nw">${esc(d.stage)}</td><td class="nw">${esc(D.ag[d.ag] ?? d.ag)}</td><td>${esc(d.lead || "—")}</td><td>${esc(d.resp)}</td><td class="num">${rub(d.billing)}</td><td class="num">${rub(d.budget)}</td><td class="num">${dt(d.since)}</td><td class="num${d.grp === "work" && d.idle >= D.staleDays ? " idle" : ""}">${d.idle}</td></tr>`).join("") + "</tbody>";
+  $("tnote").textContent = rows.length ? `Показано: ${rows.length}. ⚑ — плановый таргет 2027; красным — в работе без смены этапа ${D.staleDays}+ дней.` : "Ничего не найдено.";
 }
 
 $("tbl").addEventListener("click", e => {
   const k = e.target.closest("th")?.dataset.k; if (!k) return;
-  sortDir = sortKey === k ? -sortDir : (["budget", "idle"].includes(k) ? -1 : 1); sortKey = k; table(currentShown());
+  sortDir = sortKey === k ? -sortDir : (["budget", "billing", "idle"].includes(k) ? -1 : 1); sortKey = k; table(currentShown());
 });
 const currentShown = () => { const a = base(); return $("fRes").checked ? a : a.filter(d => d.grp === "work"); };
 $("stages").addEventListener("click", e => {
@@ -327,8 +386,8 @@ const per = (ts, step) => { const t = new Date((ts + 3 * 3600) * 1000), y = t.ge
 const OUTN = {work: "В работе", won: "Выиграли", lost: "Отказ / проигрыш", deferred: "Отложены"};
 
 function pool() {
-  const a = $("fAg").value, r = $("fResp").value, from = toTs($("dFrom").value), to = toTs($("dTo").value);
-  return deals.filter(d => P[d.id] && (a === "*" || d.ag === a) && (r === "*" || d.resp === r) && (!$("fTarget").checked || d.target))
+  const from = toTs($("dFrom").value), to = toTs($("dTo").value);
+  return deals.filter(d => P[d.id] && match(d))
     .map(d => { const [entry, out, res, mx, kind, first, segs] = P[d.id]; return {...d, entry, out, res, mx, kind, first, segs}; })
     .filter(d => (!from || d.entry >= from) && (!to || d.entry < to + DAYS));
 }
@@ -340,11 +399,18 @@ function outcomeCells(ds) {
   return [ds.length, c.work, c.won, c.lost, c.deferred, pc(c.won, c.won + c.lost), dd(cw), dd(cl)];
 }
 
+function fullCycle(A) {
+  const xs = A.filter(d => d.out === "won" && d.res > d.entry).map(d => (d.res - d.entry) / DAYS).sort((a, b) => a - b);
+  if (!xs.length) return ["—", "Полный цикл", "нет выигранных сделок"];
+  const q = f => xs[Math.min(xs.length - 1, Math.round(f * (xs.length - 1)))];
+  return [dd(med(xs)) + " дн.", "Полный цикл до выигрыша", `медиана; у половины ${dd(q(.25))}–${dd(q(.75))} дн., выигранных ${xs.length}`];
+}
+
 function analytics() {
   const A = pool(), step = $("dStep").value;
   const c = outcomeCells(A);
   $("cTiles").innerHTML = [[c[0], "сделок в выборке", "были в NewBiz", true], [c[5], "Win rate", `выиграли ${c[2]} из ${c[2] + c[3]} с итогом`],
-    [c[6], "дней до выигрыша", "медиана от появления в NewBiz"], [c[7], "дней до отказа", "медиана"], [c[4], "в отложенном спросе", ""]]
+    fullCycle(A), [c[7], "дней до отказа", "медиана"], [c[4], "в отложенном спросе", ""]]
     .map(([v, l, s, dark]) => `<div class="tile${dark ? " dark" : ""}"><div class="v">${v}</div><div class="l">${l}</div><div class="s">${s}</div></div>`).join("");
 
   // воронка
@@ -406,7 +472,86 @@ $("dQuick").addEventListener("change", e => {
   analytics();
 });
 ["dFrom", "dTo", "dStep"].forEach(id => $(id).addEventListener("change", () => { if (id !== "dStep") $("dQuick").value = ""; analytics(); }));
-render();
+
+// ------------------------------------------------------------ вкладки, деньги, отложенный спрос
+const big = x => !x ? "0" : x >= 1e9 ? (x / 1e9).toLocaleString("ru-RU", {maximumFractionDigits: 2}) + " млрд" : (x / 1e6).toLocaleString("ru-RU", {maximumFractionDigits: x >= 1e7 ? 0 : 1}) + " млн";
+const ON_STAGE = {"Неразобранное": "в неразобранном", "Исследование": "на исследовании", "Таргет": "на таргете", "Первый контакт": "на первом контакте",
+  "Встреча назначена": "на встрече", "Прогрев": "на прогреве", "Подготовка к тендеру": "в подготовке к тендеру", "Участие в тендере": "в тендере"};
+const nbWork = () => deals.filter(d => d.pipe === "NewBiz" && d.grp === "work" && match(d));
+
+function setTab(t) {
+  TAB = t; leadSel = "*"; respSel = "*";
+  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.t === t));
+  $("fAgL").style.display = $("fRespL").style.display = t === "focus" ? "none" : "";
+  $("focusCard").style.display = t === "focus" ? "" : "none";
+  document.querySelector("h1").innerHTML = t === "focus" ? `NewBiz: <em>${esc(D.focus)}</em>` : "NewBiz и <em>Отложенный&nbsp;спрос</em>";
+  stageSel = "*"; render();
+}
+
+function focusBits() {
+  if (TAB !== "focus") return;
+  const pool = deals.filter(d => d.pipe === "NewBiz" && d.grp === "work" && d.ag === D.focus && (!$("fTarget").checked || d.target));
+  const chips = (arr, key, sel, label) => {
+    const g = {}; arr.forEach(d => { const k = key(d); (g[k] ||= []).push(d); });
+    const ks = Object.keys(g).sort((a, b) => (a === D.noLead) - (b === D.noLead) || g[b].reduce((s, d) => s + d.billing, 0) - g[a].reduce((s, d) => s + d.billing, 0) || g[b].length - g[a].length);
+    return `<span class="t">${label}</span><button data-v="*" class="${sel === "*" ? "on" : ""}">Все<small>${arr.length}</small></button>` +
+      ks.map(k => `<button data-v="${esc(k)}" class="${sel === k ? "on" : ""}">${esc(k)}<small>${g[k].length} · ${big(g[k].reduce((s, d) => s + d.billing, 0))}</small></button>`).join("");
+  };
+  $("leadChips").innerHTML = chips(pool.filter(d => respSel === "*" || d.resp === respSel), leadOf, leadSel, "Лид сделки");
+  $("respChips").innerHTML = chips(pool.filter(d => leadSel === "*" || leadOf(d) === leadSel), d => d.resp, respSel, "Ответственный");
+}
+$("leadChips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; leadSel = b.dataset.v; stageSel = "*"; render(); });
+$("respChips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; respSel = b.dataset.v; stageSel = "*"; render(); });
+
+function moneyRows(ws) {
+  return D.workStages.map(n => { const ds = ws.filter(d => d.stage === n), p = (D.prob[n] || [null])[0];
+    return {n, c: ds.length, b: ds.reduce((s, d) => s + d.billing, 0), bc: ds.filter(d => d.billing).length,
+      r: ds.reduce((s, d) => s + d.budget, 0), rc: ds.filter(d => d.budget).length, wb: ds.reduce((s, d) => s + d.wbill, 0), p}; });
+}
+
+function money() {
+  const ws = nbWork(), rows = moneyRows(ws), mx = Math.max(1, ...rows.map(r => r.b));
+  const T = rows.reduce((t, r) => { for (const k of ["c", "b", "bc", "r", "rc", "wb"]) t[k] += r[k]; return t; }, {c: 0, b: 0, bc: 0, r: 0, rc: 0, wb: 0});
+  const fill = (k, c) => `<span class="${k < c ? "warn" : ""}">${k}/${c}</span>`;
+  $("moneyTbl").innerHTML = `<thead><tr><th>Этап</th><th class="num">Сделок</th><th class="num">Биллинг, ₽</th><th class="num">заполнен</th><th class="num">Revenue, ₽</th><th class="num">заполнен</th><th class="num">Шанс</th><th class="num">Биллинг × шанс, ₽</th></tr></thead><tbody>` +
+    rows.map(r => `<tr class="mrow"><td>${esc(r.n)}</td><td class="num">${r.c}</td><td class="num">${big(r.b)}<span class="bar" style="width:${r.b / mx * 90}px"></span></td><td class="num">${fill(r.bc, r.c)}</td><td class="num">${big(r.r)}</td><td class="num">${fill(r.rc, r.c)}</td><td class="num">${r.p == null ? "—" : Math.round(r.p * 100) + "%"}</td><td class="num">${big(r.wb)}</td></tr>`).join("") +
+    `<tr style="font-weight:800"><td>Весь пайплайн</td><td class="num">${T.c}</td><td class="num">${big(T.b)}</td><td class="num">${fill(T.bc, T.c)}</td><td class="num">${big(T.r)}</td><td class="num">${fill(T.rc, T.c)}</td><td></td><td class="num">${big(T.wb)}</td></tr></tbody>`;
+
+  // фраза
+  const who = TAB === "focus" ? D.focus + (leadSel !== "*" ? ` (лид — ${leadSel})` : "") + (respSel !== "*" ? ` (ответственный — ${respSel})` : "") : (agSel() === "*" ? "NewBiz" : D.ag[agSel()]);
+  const parts = rows.filter(r => r.b).map(r => `${ON_STAGE[r.n] || "«" + r.n + "»"} <b>${big(r.b)}</b>`);
+  const nob = T.c - T.bc;
+  $("phrase").innerHTML = T.c ? `В пайплайне ${esc(who)} <b>${big(T.b)} ₽</b> биллинга в ${T.c} сделках` + (parts.length ? `: ${parts.join(", ")}.` : ".") +
+    ` Revenue — <b>${big(T.r)} ₽</b>. Ожидаемый биллинг с учётом шанса выигрыша — <b>${big(T.wb)} ₽</b>.` +
+    (nob ? ` <span class="warn">Без биллинга ${nob} из ${T.c} сделок — в сумму не попали.</span>` : "") : "В работе сделок нет.";
+}
+$("copyPhrase").addEventListener("click", () => { navigator.clipboard?.writeText($("phrase").innerText); $("copyPhrase").textContent = "Скопировано"; setTimeout(() => $("copyPhrase").textContent = "Скопировать", 1500); });
+
+function deferred() {
+  const byId = Object.fromEntries(deals.map(d => [d.id, d]));
+  const mv = D.deferMoves.filter(([id]) => byId[id] && match(byId[id], true));
+  const ago = n => mv.filter(m => D.now - m[1] <= n * DAYS).length;
+  $("defCap").textContent = `Переносы из NewBiz в «Отложенный спрос» по датам перехода из истории amoCRM. Сделка без смены этапа ${D.staleDays}+ дней должна уходить туда.`;
+  $("defTiles").innerHTML = [[ago(7), "за 7 дней"], [ago(30), "за 30 дней"], [ago(90), "за 90 дней"], [mv.length, "всего"],
+    [deals.filter(d => d.pipe === "Отложенный спрос" && match(d, true)).length, "сейчас в отложенном спросе"]]
+    .map(([v, l], i) => `<div class="tile${i === 1 ? " dark" : ""}"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  const mon = {}; mv.forEach(m => mon[per(m[1], "m")] = (mon[per(m[1], "m")] || 0) + 1);
+  const ks = Object.keys(mon).sort().slice(-12), mx = Math.max(1, ...ks.map(k => mon[k]));
+  $("defChart").innerHTML = ks.length ? ks.map(k => `<div class="act"><div class="n">${k}</div><div class="cell"><div style="height:14px;width:${mon[k] / mx * 100}%;background:var(--mark);border-radius:0 4px 4px 0"></div><span style="font-size:12px;margin-left:6px">${mon[k]}</span></div></div>`).join("") : `<div class="empty">Переносов пока не было.</div>`;
+  const fr = {}; mv.forEach(m => fr[m[2]] = (fr[m[2]] || 0) + 1);
+  $("defFrom").innerHTML = mv.length ? `<thead><tr><th>С какого этапа ушли</th><th class="num">Сделок</th></tr></thead><tbody>` + Object.entries(fr).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${v}</td></tr>`).join("") + "</tbody>" : "";
+  const soon = nbWork().filter(d => d.idle >= D.staleDays - 14).sort((a, b) => b.idle - a.idle);
+  $("staleH").textContent = `Без движения: ${soon.filter(d => d.idle >= D.staleDays).length} уже ${D.staleDays}+ дн., ${soon.filter(d => d.idle < D.staleDays).length} подойдут к сроку в ближайшие 2 недели`;
+  $("staleTbl").innerHTML = soon.length ? `<thead><tr><th>Сделка</th><th>Этап</th><th>Лид</th><th>Ответственный</th><th class="num">Биллинг, ₽</th><th class="num">Дней без движения</th><th class="num">До переноса</th></tr></thead><tbody>` +
+    soon.map(d => `<tr><td><a href="${D.amo}${d.id}" target="_blank">${esc(d.name)}</a></td><td class="nw">${esc(d.stage)}</td><td>${esc(d.lead || "—")}</td><td>${esc(d.resp)}</td><td class="num">${rub(d.billing)}</td><td class="num${d.idle >= D.staleDays ? " idle" : ""}">${d.idle}</td><td class="num">${d.idle >= D.staleDays ? '<span class="warn">пора</span>' : (D.staleDays - d.idle) + " дн."}</td></tr>`).join("") + "</tbody>" : `<tr><td class="empty">Все сделки в движении.</td></tr>`;
+}
+
+$("tabFocus").textContent = D.focus;
+$("tabs").addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); setTab(a.dataset.t); });
+window.addEventListener("hashchange", () => setTab(location.hash === "#darr" ? "focus" : "all"));
+{ const ageMin = Math.round((Date.now() / 1000 - D.now) / 60);
+  $("fresh").innerHTML = `Данные amoCRM на ${D.generated} МСК (${ageMin < 90 ? ageMin + " мин назад" : Math.round(ageMin / 60) + " ч назад"}). Обновляется каждый час по будням 07–21. <a href="https://github.com/${D.repo}/actions/workflows/update-newbiz.yml" target="_blank">Обновить сейчас →</a> (Run workflow)`; }
+setTab(TAB);
 </script>
 </body>
 </html>
