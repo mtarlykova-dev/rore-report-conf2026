@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0e0e0e;--card:#1d1c1b;--card2:#262422;--line:#2e2b29;--ink:#f4f1ee;--mute:#a39d97;--gold:#d9a565;--glow:#c9762e;--c-content:#e3a764;--c-pr:#ff7a4d;--c-crm:#b4adff}
+:root{color-scheme:dark;--bg:#0e0e0e;--card:#1d1c1b;--card2:#262422;--line:#2e2b29;--ink:#f4f1ee;--mute:#a39d97;--gold:#d9a565;--glow:#c9762e;--c-content:#e3a764;--c-pr:#ff7a4d;--c-crm:#b4adff;--c-event:#7fd8c4;--hol:#ff8a6b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-weight:700;line-height:1.05;margin:0;letter-spacing:-.01em}
@@ -32,7 +32,7 @@ button{cursor:pointer}
 .hd{position:relative;z-index:1;margin:clamp(28px,5vw,56px) 0 28px}
 .hd h1{font-size:clamp(36px,5.4vw,56px)}
 .hd p{margin:14px 0 0;max-width:58ch;color:#d8d2cc;font-size:clamp(16px,1.6vw,19px)}
-.figs{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:28px}
+.figs{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:28px}
 .figs button{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:128px;padding:16px;border-radius:12px;background:#ffffff0d;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .2s}
 .figs button:hover{background:#ffffff16}
 .figs button:focus-visible{outline:2px solid var(--gold)}
@@ -49,7 +49,7 @@ button{cursor:pointer}
 .tabs a:hover{background:#ffffff14}
 .tabs a[aria-current=page]{background:var(--ink);color:#111}
 .tabs a small{font-weight:600;opacity:.6;margin-left:8px}
-@media(max-width:640px){.brand .sub{display:none}.figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.figs button:last-child{grid-column:span 2;min-height:96px}}
+@media(max-width:640px){.brand .sub{display:none}.figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.figs button{min-height:104px}}
 </style>
 <header class="top">
  <div class="wrap">
@@ -105,7 +105,7 @@ main{padding:24px 0 48px}
 .dn span{display:block;font-size:13px;color:var(--mute);padding-left:7px}
 .dn.we span{color:var(--c-pr)}
 .lanes{display:grid;gap:8px}
-.lanes.all{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lanes.all{grid-template-columns:repeat(4,minmax(0,1fr))}
 .lane{display:grid;gap:8px;align-content:start}
 .lane:empty::before{content:"";display:block;min-height:24px;border-left:1px dashed var(--line);margin-left:8px}
 .it{all:unset;cursor:pointer;display:block;padding:11px 13px 11px 15px;border-radius:12px;background:var(--card);position:relative;overflow:hidden;transition:background .15s}
@@ -116,10 +116,16 @@ main{padding:24px 0 48px}
 .it .m{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);margin-top:6px}
 .st{font-weight:600;color:var(--ink)}
 .st.s-pub{color:var(--c-content)}.st.s-book{color:var(--c-pr)}.st.s-stop{text-decoration:line-through;color:var(--mute)}
-.lh{display:grid;grid-template-columns:86px repeat(3,minmax(0,1fr));gap:16px 8px;font-size:13px;font-weight:600;padding-bottom:10px;color:#d8d2cc}
+.lh{display:grid;grid-template-columns:86px repeat(4,minmax(0,1fr));gap:16px 8px;font-size:13px;font-weight:600;padding-bottom:10px;color:#d8d2cc}
 .lh span:first-child{grid-column:2}
 .lh i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--c)}
 .empty{padding:40px 0;color:var(--mute)}
+.dn.off b{color:var(--hol)}
+.hl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}
+.hb{font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--hol) 14%,transparent);color:var(--hol)}
+.hb.sh{background:#ffffff0d;color:var(--mute)}
+.hb.wk{background:#ffffff0d;color:var(--ink)}
+.rng{color:var(--c-event);font-weight:600}
 @media(max-width:900px){.lanes.all{grid-template-columns:minmax(0,1fr)}.lanes.all .lane:empty{display:none}.lh{display:none}}
 @media(max-width:520px){.day{grid-template-columns:minmax(0,1fr);gap:8px}.dn b{font-size:22px}.dn{display:flex;align-items:baseline;gap:6px}.dn span{display:inline}}
 </style>
@@ -137,6 +143,11 @@ main{padding:24px 0 48px}
 .cell .n{font-size:14px;font-weight:700;line-height:1;padding:4px 6px;border-radius:6px;align-self:flex-start}
 .cell.today .n{background:var(--gold);color:#1a1208}
 .cell.sel{box-shadow:inset 0 0 0 2px var(--gold)}
+.cell.off{background:#1f1716}
+.cell.off .n{color:var(--hol)}
+.cell.wk .n{color:var(--ink)}
+.hn{font-size:11px;line-height:1.25;color:var(--hol);font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hn.sh{color:var(--mute);font-weight:500}
 .cell.bk::after{content:"✦ бронь PR";position:absolute;top:9px;right:8px;font-size:11px;color:var(--c-pr);font-weight:600}
 .ch{all:unset;font-size:12.5px;line-height:1.3;padding:3px 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 16%,transparent);border-left:2px solid var(--c);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;cursor:pointer}
 .ch:focus-visible{outline:2px solid var(--gold)}
@@ -145,7 +156,7 @@ main{padding:24px 0 48px}
 .more{font-size:12px;color:var(--mute)}
 #dayPane{margin-top:18px}
 @media(max-width:900px){.cell.bk::after{content:"✦";font-size:12px}}
-@media(max-width:700px){.cg{gap:3px}.cell{min-height:58px;padding:4px;border-radius:8px}.ch,.more{display:none}.dots{display:flex}.cell.bk::after{top:4px;right:4px}.cg .wd{padding:4px 2px;text-align:center}}
+@media(max-width:700px){.hn{display:none}.cg{gap:3px}.cell{min-height:58px;padding:4px;border-radius:8px}.ch,.more{display:none}.dots{display:flex}.cell.bk::after{top:4px;right:4px}.cg .wd{padding:4px 2px;text-align:center}}
 </style>
  <section id="cal" aria-label="Календарь">
   <div class="cg" id="cg"></div>
@@ -156,14 +167,14 @@ main{padding:24px 0 48px}
 .sec{margin-top:64px}
 .sec h2{font-size:clamp(30px,3.6vw,42px)}
 .sec>p{color:var(--mute);margin:10px 0 22px;max-width:70ch}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .col{display:grid;gap:8px;align-content:start}
 .col h3{font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px}
 .col h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:-2px}
 .col h3 span{flex:1}
 .col h3 button{min-height:36px;font:600 14px Manrope,sans-serif;border:0;background:var(--card2);border-radius:8px;padding:0 12px}
 .col .none{color:var(--mute);font-size:14px}
-.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dirs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .dir{padding:20px;border-radius:12px;background:var(--card);position:relative;overflow:hidden}
 .dir::after{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;aspect-ratio:1;background:radial-gradient(circle,color-mix(in srgb,var(--c) 22%,transparent),transparent 65%);pointer-events:none}
 .dir .sp{color:var(--c);font-size:18px}
@@ -172,7 +183,7 @@ main{padding:24px 0 48px}
 .dir ul{margin:0;padding-left:18px;font-size:15px;color:#d8d2cc}
 .dir li{margin:4px 0}
 .dir li::marker{color:var(--c)}
-@media(max-width:900px){.cols,.dirs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.cols,.dirs{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.cols,.dirs{grid-template-columns:minmax(0,1fr)}}
 </style>
  <section class="sec" id="ideas">
   <h2>Идеи без даты</h2>
@@ -182,7 +193,7 @@ main{padding:24px 0 48px}
 
  <section class="sec" id="about">
   <h2>Направления и правила</h2>
-  <p>Кто за что отвечает и откуда пришли первые данные.</p>
+  <p>Кто за что отвечает и откуда пришли первые данные. Государственные праздники, переносы выходных и сокращённые дни РФ отмечены в ленте и календаре по постановлениям Правительства № 1466 (2026) и № 1187 (2027).</p>
   <div class="dirs">
    <article class="dir" style="--c:var(--c-content)">
     <span class="sp">✦</span>
@@ -205,6 +216,16 @@ main{padding:24px 0 48px}
      <li>Статус «Бронь» — дата занята выходом</li>
      <li>В календаре такие дни помечены «✦ бронь PR»</li>
      <li>Чтобы забронировать свободную дату, добавьте выход PR со статусом «Бронь»</li>
+    </ul>
+   </article>
+   <article class="dir" style="--c:var(--c-event)">
+    <span class="sp">✦</span>
+    <h3>Ивенты</h3>
+    <p>Все наши мероприятия: вебинары, конференция, митапы, выступления на внешних площадках, внутренние события.</p>
+    <ul>
+     <li>Для многодневных событий укажите дату окончания — событие появится на каждый день</li>
+     <li>В поле «Канал / формат» — онлайн, офлайн, вебинар, площадка</li>
+     <li>Анонсы и напоминания по ивенту ставьте в Контент, PR и CRM на нужные даты</li>
     </ul>
    </article>
    <article class="dir" style="--c:var(--c-crm)">
@@ -248,12 +269,15 @@ form textarea{min-height:76px;resize:vertical}
   <h3 id="dt">Новый выход</h3>
   <label>Тема<textarea id="fTitle" required></textarea></label>
   <div class="row">
-   <label>Дата<input id="fDate" type="date"></label>
    <label>Направление<select id="fDir"></select></label>
+   <label>Статус<select id="fSt"></select></label>
   </div>
   <div class="row">
-   <label>Канал<input id="fCh" list="chs" autocomplete="off"></label>
-   <label>Статус<select id="fSt"></select></label>
+   <label>Дата<input id="fDate" type="date"></label>
+   <label id="lEnd">Дата окончания<input id="fEnd" type="date"></label>
+  </div>
+  <div class="row">
+   <label>Канал / формат<input id="fCh" list="chs" autocomplete="off"></label>
   </div>
   <div class="row">
    <label>Ответственный<input id="fOwn" autocomplete="off"></label>
@@ -271,7 +295,7 @@ form textarea{min-height:76px;resize:vertical}
   </div>
  </form>
 </dialog>
-<datalist id="chs"><option>Telegram</option><option>VK</option><option>Email</option><option>Инфоповод</option><option>СМИ</option><option>Сайт</option><option>Push</option><option>SMS</option></datalist>
+<datalist id="chs"><option>Telegram</option><option>VK</option><option>Email</option><option>Инфоповод</option><option>СМИ</option><option>Сайт</option><option>Push</option><option>SMS</option><option>Вебинар</option><option>Офлайн</option><option>Онлайн</option><option>Конференция</option><option>Внешняя площадка</option></datalist>
 <div class="toast" id="toast" role="status"><span id="toastTx"></span><button id="toastBtn">Вернуть</button></div>
 
 <script>
@@ -279,7 +303,18 @@ form textarea{min-height:76px;resize:vertical}
 // ▼ Вставьте сюда адрес веб-приложения Apps Script (Развернуть → Веб-приложение → URL)
 const API='https://script.google.com/macros/s/AKfycbyh9qpWahC4vxJekAF5-opXUqoEBZCJbziKHem1sxoOGlPC99-F90Kva5lvb4h0JDlJ8Q/exec';
 
-const DIRS=[{id:'content',name:'Контент'},{id:'pr',name:'PR'},{id:'crm',name:'CRM'}];
+const DIRS=[{id:'content',name:'Контент'},{id:'pr',name:'PR'},{id:'crm',name:'CRM'},{id:'event',name:'Ивенты'}];
+// Производственный календарь РФ: o — нерабочий праздничный/перенесённый день, s — сокращённый, w — рабочая суббота
+const HOL={
+'2026-01-01':['o','Новогодние каникулы'],'2026-01-02':['o','Новогодние каникулы'],'2026-01-03':['o','Новогодние каникулы'],'2026-01-04':['o','Новогодние каникулы'],'2026-01-05':['o','Новогодние каникулы'],'2026-01-06':['o','Новогодние каникулы'],'2026-01-07':['o','Рождество Христово'],'2026-01-08':['o','Новогодние каникулы'],'2026-01-09':['o','Выходной (перенос с 3 января)'],
+'2026-02-23':['o','День защитника Отечества'],'2026-03-08':['o','Международный женский день'],'2026-03-09':['o','Выходной (перенос с 8 марта)'],
+'2026-04-30':['s','Сокращённый день'],'2026-05-01':['o','Праздник Весны и Труда'],'2026-05-08':['s','Сокращённый день'],'2026-05-09':['o','День Победы'],'2026-05-11':['o','Выходной (перенос с 9 мая)'],
+'2026-06-11':['s','Сокращённый день'],'2026-06-12':['o','День России'],'2026-11-03':['s','Сокращённый день'],'2026-11-04':['o','День народного единства'],'2026-12-31':['o','Выходной (перенос с 4 января)'],
+'2027-01-01':['o','Новогодние каникулы'],'2027-01-02':['o','Новогодние каникулы'],'2027-01-03':['o','Новогодние каникулы'],'2027-01-04':['o','Новогодние каникулы'],'2027-01-05':['o','Новогодние каникулы'],'2027-01-06':['o','Новогодние каникулы'],'2027-01-07':['o','Рождество Христово'],'2027-01-08':['o','Новогодние каникулы'],
+'2027-02-20':['w','Рабочая суббота, сокращённый день'],'2027-02-22':['o','Выходной (перенос с 20 февраля)'],'2027-02-23':['o','День защитника Отечества'],'2027-03-08':['o','Международный женский день'],
+'2027-04-30':['s','Сокращённый день'],'2027-05-01':['o','Праздник Весны и Труда'],'2027-05-03':['o','Выходной (перенос с 1 мая)'],'2027-05-09':['o','День Победы'],'2027-05-10':['o','Выходной (перенос с 9 мая)'],
+'2027-06-11':['s','Сокращённый день'],'2027-06-12':['o','День России'],'2027-06-14':['o','Выходной (перенос с 12 июня)'],'2027-11-03':['s','Сокращённый день'],'2027-11-04':['o','День народного единства'],'2027-11-05':['o','Выходной (перенос с 2 января)'],'2027-12-31':['o','Выходной (перенос с 3 января)']};
+const offDay=ds=>{const h=HOL[ds];if(h)return h[0]==='o';const g=parse(ds).getDay();return g===0||g===6};
 const DN=Object.fromEntries(DIRS.map(d=>[d.id,d.name]));
 const STS=['Идея','План','В работе','На согласовании','Бронь','Опубликовано','Стоп'];
 const SCL={'Опубликовано':'s-pub','Бронь':'s-book','Стоп':'s-stop'};
@@ -296,7 +331,7 @@ const ls={get(k,d){try{return JSON.parse(localStorage.getItem('kp_'+k))??d}catch
 
 let items=new Map(), canWrite=true, loaded=false;
 let ym=ls.get('ym',TODAY.slice(0,7)), view=ls.get('view','list'), q='', fst='', sel=null, editing=null, lastDel=null;
-let dir=['content','pr','crm'].includes(location.hash.slice(1))?location.hash.slice(1):'all';
+let dir=['content','pr','crm','event'].includes(location.hash.slice(1))?location.hash.slice(1):'all';
 
 $('fDir').innerHTML=DIRS.map(d=>`<option value="${d.id}">${d.name}</option>`).join('');
 $('fSt').innerHTML='<option value="">—</option>'+STS.map(s=>`<option>${s}</option>`).join('');
@@ -304,13 +339,16 @@ $('fs').innerHTML='<option value="">Все статусы</option>'+STS.map(s=>`
 
 const match=it=>(dir==='all'||it.dir===dir)&&(!fst||it.status===fst)&&(!q||(it.title+' '+(it.note||'')+' '+(it.owner||'')+' '+(it.channel||'')).toLowerCase().includes(q));
 const all=()=>[...items.values()];
-const inMonth=it=>it.date&&it.date.startsWith(ym);
+const span=it=>{if(!it.date)return[];if(!it.end||it.end<=it.date)return[it.date];const o=[],d=parse(it.date),e=parse(it.end);for(let i=0;i<62&&d<=e;i++){o.push(iso(d));d.setDate(d.getDate()+1)}return o};
+const inMonth=it=>span(it).some(x=>x.startsWith(ym));
+const fmtD=ds=>{const d=parse(ds);return d.getDate()+' '+MG[d.getMonth()]};
 const sortIt=(a,b)=>(a.date||'').localeCompare(b.date||'')||DIRS.findIndex(d=>d.id===a.dir)-DIRS.findIndex(d=>d.id===b.dir)||(a.at||0)-(b.at||0);
 
 function card(it){
   const m=[it.channel,it.owner].filter(Boolean).map(esc);
   const st=it.status?`<span class="st ${SCL[it.status]||''}">${esc(it.status)}</span>`:'';
-  return `<button class="it" data-id="${esc(it.id)}" style="--c:var(--c-${esc(it.dir)})"><div class="t">${esc(it.title)}</div><div class="m">${st}${m.map(x=>`<span>${x}</span>`).join('')}${it.link?'<span>🔗 ссылка</span>':''}${it.note?'<span>· есть комментарий</span>':''}</div></button>`;
+  const rg=it.end&&it.end>it.date?`<span class="rng">${fmtD(it.date)} — ${fmtD(it.end)}</span>`:'';
+  return `<button class="it" data-id="${esc(it.id)}" style="--c:var(--c-${esc(it.dir)})"><div class="t">${esc(it.title)}</div><div class="m">${rg}${st}${m.map(x=>`<span>${x}</span>`).join('')}${it.link?'<span>🔗 ссылка</span>':''}${it.note?'<span>· есть комментарий</span>':''}</div></button>`;
 }
 
 function renderHead(){
@@ -326,14 +364,18 @@ function renderHead(){
 
 function renderList(){
   const rows=all().filter(i=>inMonth(i)&&match(i)).sort(sortIt);
-  const days=[...new Set(rows.map(i=>i.date))];
-  if(ym===TODAY.slice(0,7)&&!days.includes(TODAY)){days.push(TODAY);days.sort()}
+  const on=ds=>rows.filter(i=>span(i).includes(ds));
+  const set=new Set(rows.flatMap(i=>span(i)).filter(x=>x.startsWith(ym)));
+  Object.keys(HOL).forEach(k=>{if(k.startsWith(ym))set.add(k)});
+  if(ym===TODAY.slice(0,7))set.add(TODAY);
+  const days=[...set].sort();
   if(!days.length){$('list').innerHTML=loaded?`<p class="empty">В этом месяце ${dir==='all'?'':'по направлению «'+DN[dir]+'» '}пока ничего нет.${canWrite?' Нажмите «+ Добавить», чтобы запланировать первый выход.':''}</p>`:'';return}
   const head=dir==='all'?`<div class="lh">${DIRS.map(d=>`<span style="--c:var(--c-${d.id})"><i></i>${d.name}</span>`).join('')}</div>`:'';
   $('list').innerHTML=head+days.map(ds=>{
-    const d=parse(ds),di=rows.filter(i=>i.date===ds),we=d.getDay()%6===0;
+    const d=parse(ds),di=on(ds),we=offDay(ds),h=HOL[ds];
+    const hb=h?`<div class="hl"><span class="hb ${h[0]==='s'?'sh':h[0]==='w'?'wk':''}">${esc(h[1])}</span></div>`:'';
     const lanes=dir==='all'?DIRS.map(x=>`<div class="lane">${di.filter(i=>i.dir===x.id).map(card).join('')}</div>`).join(''):`<div class="lane">${di.map(card).join('')}</div>`;
-    return `<div class="day ${ds===TODAY?'today':''}"><div class="dn ${we?'we':''}"><b>${d.getDate()}</b><span>${WD[d.getDay()]}${ds===TODAY?' · сегодня':''}</span></div><div class="lanes ${dir==='all'?'all':''}">${lanes}</div></div>`;
+    return `<div class="day ${ds===TODAY?'today':''}"><div class="dn ${we?'we':''} ${h&&h[0]==='o'?'off':''}"><b>${d.getDate()}</b><span>${WD[d.getDay()]}${ds===TODAY?' · сегодня':''}</span></div><div class="lanes ${dir==='all'?'all':''}">${hb}${lanes}</div></div>`;
   }).join('');
 }
 
@@ -341,19 +383,20 @@ function renderCal(){
   const [y,m]=ym.split('-').map(Number),first=new Date(y,m-1,1);
   const start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
   const rows=all().filter(i=>i.date&&match(i));
-  const byDay={};rows.forEach(i=>(byDay[i.date]=byDay[i.date]||[]).push(i));
+  const byDay={};rows.forEach(i=>span(i).forEach(x=>(byDay[x]=byDay[x]||[]).push(i)));
   const booked=new Set(all().filter(i=>i.dir==='pr'&&i.status==='Бронь'&&i.date).map(i=>i.date));
   let h=['пн','вт','ср','чт','пт','сб','вс'].map(w=>`<div class="wd">${w}</div>`).join('');
   const weeks=Math.ceil((((first.getDay()+6)%7)+new Date(y,m,0).getDate())/7);
   for(let k=0;k<weeks*7;k++){
     const d=new Date(start);d.setDate(start.getDate()+k);const ds=iso(d);
     const di=(byDay[ds]||[]).sort(sortIt),sh=di.slice(0,4);
-    h+=`<div class="cell ${d.getMonth()!==m-1?'out':''} ${ds===TODAY?'today':''} ${booked.has(ds)?'bk':''} ${sel===ds?'sel':''}" data-day="${ds}" tabindex="0" role="button" aria-label="${d.getDate()} ${MG[d.getMonth()]}, выходов: ${di.length}"><span class="n">${d.getDate()}</span>${sh.map(i=>`<button class="ch" data-id="${esc(i.id)}" style="--c:var(--c-${esc(i.dir)})">${esc(i.title)}</button>`).join('')}${di.length>4?`<span class="more">ещё ${di.length-4}</span>`:''}<span class="dots">${di.map(i=>`<i style="--c:var(--c-${esc(i.dir)})"></i>`).join('')}</span></div>`;
+    const hd=HOL[ds];
+    h+=`<div class="cell ${d.getMonth()!==m-1?'out':''} ${ds===TODAY?'today':''} ${booked.has(ds)?'bk':''} ${sel===ds?'sel':''} ${offDay(ds)?'off':''} ${hd&&hd[0]==='w'?'wk':''}" data-day="${ds}" tabindex="0" role="button" aria-label="${d.getDate()} ${MG[d.getMonth()]}${hd?', '+esc(hd[1]):''}, выходов: ${di.length}"><span class="n">${d.getDate()}</span>${hd?`<span class="hn ${hd[0]==='o'?'':'sh'}">${esc(hd[1])}</span>`:''}${sh.map(i=>`<button class="ch" data-id="${esc(i.id)}" style="--c:var(--c-${esc(i.dir)})">${esc(i.title)}</button>`).join('')}${di.length>4?`<span class="more">ещё ${di.length-4}</span>`:''}<span class="dots">${di.map(i=>`<i style="--c:var(--c-${esc(i.dir)})"></i>`).join('')}</span></div>`;
   }
   $('cg').innerHTML=h;
   if(sel){
     const di=(byDay[sel]||[]).sort(sortIt),d=parse(sel);
-    $('dayPane').innerHTML=`<div class="day"><div class="dn"><b>${d.getDate()}</b><span>${MG[d.getMonth()]}, ${WD[d.getDay()]}${booked.has(sel)?' · бронь PR':''}</span></div><div class="lanes">${di.map(card).join('')||'<span class="more">Пока пусто</span>'}${canWrite?`<button class="btn" data-addday="${sel}">+ Добавить на эту дату</button>`:''}</div></div>`;
+    $('dayPane').innerHTML=`<div class="day"><div class="dn"><b>${d.getDate()}</b><span>${MG[d.getMonth()]}, ${WD[d.getDay()]}${HOL[sel]?' · '+esc(HOL[sel][1]):''}${booked.has(sel)?' · бронь PR':''}</span></div><div class="lanes">${di.map(card).join('')||'<span class="more">Пока пусто</span>'}${canWrite?`<button class="btn" data-addday="${sel}">+ Добавить на эту дату</button>`:''}</div></div>`;
   } else $('dayPane').innerHTML='';
 }
 
@@ -393,7 +436,7 @@ function openDlg(it,preset={}){
   editing=it?it.id:null;
   const v=it||{date:'',dir:dir==='all'?'content':dir,channel:'',status:'План',title:'',owner:'',link:'',note:'',...preset};
   $('dt').textContent=it?'Выход':'Новый выход';
-  $('fTitle').value=v.title||'';$('fDate').value=v.date||'';$('fDir').value=v.dir;$('fCh').value=v.channel||'';
+  $('fTitle').value=v.title||'';$('fDate').value=v.date||'';$('fEnd').value=v.end||'';$('fDir').value=v.dir;$('fCh').value=v.channel||'';
   $('fSt').value=v.status||'';$('fOwn').value=v.owner||'';$('fLink').value=v.link||'';$('fNote').value=v.note||'';$('fBy').value=ME();
   const a=$('fLinkA');if(v.link&&/^https:\/\//.test(v.link)){a.href=v.link;a.textContent='Открыть ссылку ↗'}else{a.removeAttribute('href');a.textContent=''}
   $('fDel').hidden=!it;
@@ -422,7 +465,8 @@ $('frm').onsubmit=async e=>{
   e.preventDefault();
   const title=$('fTitle').value.trim();if(!title){$('fTitle').focus();return}
   const link=$('fLink').value.trim(),me=$('fBy').value.trim();ls.set('me',me);
-  const data={title,date:$('fDate').value,dir:$('fDir').value,channel:$('fCh').value.trim(),status:$('fSt').value,owner:$('fOwn').value.trim(),link:/^https:\/\//.test(link)?link:'',note:$('fNote').value.trim(),at:Date.now(),by:me};
+  let end=$('fEnd').value;if(!$('fDate').value||end<=$('fDate').value)end='';
+  const data={title,date:$('fDate').value,end,dir:$('fDir').value,channel:$('fCh').value.trim(),status:$('fSt').value,owner:$('fOwn').value.trim(),link:/^https:\/\//.test(link)?link:'',note:$('fNote').value.trim(),at:Date.now(),by:me};
   const id=editing||('i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const prev=items.get(id);
   items.set(id,{...data,id});$('dlg').close();
