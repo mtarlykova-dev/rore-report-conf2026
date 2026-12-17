@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0e0e0e;--card:#1d1c1b;--card2:#262422;--line:#2e2b29;--ink:#f4f1ee;--mute:#a39d97;--gold:#d9a565;--glow:#c9762e;--c-content:#e3a764;--c-pr:#ff7a4d;--c-crm:#b4adff;--c-event:#7fd8c4;--hol:#ff8a6b}
+:root{color-scheme:dark;--bg:#0e0e0e;--card:#1d1c1b;--card2:#262422;--line:#2e2b29;--ink:#f4f1ee;--mute:#a39d97;--gold:#d9a565;--glow:#c9762e;--c-content:#e3a764;--c-pr:#ff7a4d;--c-pr-media:#ff7a4d;--c-pr-creative:#f290c0;--c-crm:#b4adff;--c-event:#7fd8c4;--hol:#ff8a6b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-weight:700;line-height:1.05;margin:0;letter-spacing:-.01em}
@@ -32,7 +32,7 @@ button{cursor:pointer}
 .hd{position:relative;z-index:1;margin:clamp(28px,5vw,56px) 0 28px}
 .hd h1{font-size:clamp(36px,5.4vw,56px)}
 .hd p{margin:14px 0 0;max-width:58ch;color:#d8d2cc;font-size:clamp(16px,1.6vw,19px)}
-.figs{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:28px}
+.figs{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:28px}
 .figs button{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:128px;padding:16px;border-radius:12px;background:#ffffff0d;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .2s}
 .figs button:hover{background:#ffffff16}
 .figs button:focus-visible{outline:2px solid var(--gold)}
@@ -105,7 +105,7 @@ main{padding:24px 0 48px}
 .dn span{display:block;font-size:13px;color:var(--mute);padding-left:7px}
 .dn.we span{color:var(--c-pr)}
 .lanes{display:grid;gap:8px}
-.lanes.all{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lanes.all{grid-template-columns:repeat(5,minmax(0,1fr))}
 .lane{display:grid;gap:8px;align-content:start}
 .lane:empty::before{content:"";display:block;min-height:24px;border-left:1px dashed var(--line);margin-left:8px}
 .it{all:unset;cursor:pointer;display:block;padding:11px 13px 11px 15px;border-radius:12px;background:var(--card);position:relative;overflow:hidden;transition:background .15s}
@@ -116,21 +116,34 @@ main{padding:24px 0 48px}
 .it .m{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);margin-top:6px}
 .st{font-weight:600;color:var(--ink)}
 .st.s-pub{color:var(--c-content)}.st.s-book{color:var(--c-pr)}.st.s-stop{text-decoration:line-through;color:var(--mute)}
-.lh{display:grid;grid-template-columns:86px repeat(4,minmax(0,1fr));gap:16px 8px;font-size:13px;font-weight:600;padding-bottom:10px;color:#d8d2cc}
+.lh{display:grid;grid-template-columns:86px repeat(5,minmax(0,1fr));gap:16px 8px;font-size:13px;font-weight:600;padding-bottom:10px;color:#d8d2cc}
 .lh span:first-child{grid-column:2}
 .lh i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--c)}
 .empty{padding:40px 0;color:var(--mute)}
+.tg{color:var(--gold);font-weight:600}
+.it[draggable=true],.ch[draggable=true]{cursor:grab;-webkit-user-drag:element;user-select:none}
+.dragging{opacity:.35}
+.drop{outline:2px dashed var(--gold);outline-offset:2px;background:color-mix(in srgb,var(--gold) 8%,transparent)!important}
+.lane{min-height:28px;border-radius:12px}
+.tagbar{display:flex;gap:6px;overflow-x:auto;padding:0 0 14px;scrollbar-width:none}
+.tagbar button{flex:none;min-height:34px;border:0;border-radius:999px;padding:0 12px;background:var(--card2);color:#d8d2cc;font-size:14px;font-weight:600}
+.tagbar button[aria-pressed=true]{background:var(--gold);color:#1a1208}
+.tagbar span{flex:none;align-self:center;font-size:13px;color:var(--mute);margin-right:4px}
+.hint{font-size:13px;color:var(--mute);margin:-6px 0 12px}
+@media(hover:none){.hint{display:none}}
 .dn.off b{color:var(--hol)}
 .hl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}
 .hb{font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--hol) 14%,transparent);color:var(--hol)}
 .hb.sh{background:#ffffff0d;color:var(--mute)}
 .hb.wk{background:#ffffff0d;color:var(--ink)}
 .rng{color:var(--c-event);font-weight:600}
-@media(max-width:900px){.lanes.all{grid-template-columns:minmax(0,1fr)}.lanes.all .lane:empty{display:none}.lh{display:none}}
+@media(max-width:1000px){.lanes.all{grid-template-columns:minmax(0,1fr)}.lanes.all .lane:empty{display:none}.lh{display:none}}
 @media(max-width:520px){.day{grid-template-columns:minmax(0,1fr);gap:8px}.dn b{font-size:22px}.dn{display:flex;align-items:baseline;gap:6px}.dn span{display:inline}}
 </style>
 <main class="wrap">
  <div class="note" id="note">Загружаю общий план…</div>
+ <div class="tagbar" id="tagbar" aria-label="Фильтр по тегам"></div>
+ <p class="hint" id="hint">Карточки можно перетаскивать мышкой: в календаре — на другой день, в ленте — в колонку другого направления или на другой день. Идею без даты можно перетащить прямо в календарь.</p>
  <section id="list" aria-label="Лента"></section>
 
 <style>
@@ -167,14 +180,14 @@ main{padding:24px 0 48px}
 .sec{margin-top:64px}
 .sec h2{font-size:clamp(30px,3.6vw,42px)}
 .sec>p{color:var(--mute);margin:10px 0 22px;max-width:70ch}
-.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .col{display:grid;gap:8px;align-content:start}
 .col h3{font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px}
 .col h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:-2px}
 .col h3 span{flex:1}
 .col h3 button{min-height:36px;font:600 14px Manrope,sans-serif;border:0;background:var(--card2);border-radius:8px;padding:0 12px}
 .col .none{color:var(--mute);font-size:14px}
-.dirs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .dir{padding:20px;border-radius:12px;background:var(--card);position:relative;overflow:hidden}
 .dir::after{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;aspect-ratio:1;background:radial-gradient(circle,color-mix(in srgb,var(--c) 22%,transparent),transparent 65%);pointer-events:none}
 .dir .sp{color:var(--c);font-size:18px}
@@ -183,7 +196,7 @@ main{padding:24px 0 48px}
 .dir ul{margin:0;padding-left:18px;font-size:15px;color:#d8d2cc}
 .dir li{margin:4px 0}
 .dir li::marker{color:var(--c)}
-@media(max-width:1100px){.cols,.dirs{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.cols,.dirs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:640px){.cols,.dirs{grid-template-columns:minmax(0,1fr)}}
 </style>
  <section class="sec" id="ideas">
   <h2>Идеи без даты</h2>
@@ -193,7 +206,7 @@ main{padding:24px 0 48px}
 
  <section class="sec" id="about">
   <h2>Направления и правила</h2>
-  <p>Кто за что отвечает и откуда пришли первые данные. Государственные праздники, переносы выходных и сокращённые дни РФ отмечены в ленте и календаре по постановлениям Правительства № 1466 (2026) и № 1187 (2027).</p>
+  <p>Теги объединяют всё, что относится к одному инфоповоду: публикации, посты, рассылки и ивент с тегом «мл» видно вместе, если нажать на тег над лентой. Кто за что отвечает и откуда пришли первые данные. Государственные праздники, переносы выходных и сокращённые дни РФ отмечены в ленте и календаре по постановлениям Правительства № 1466 (2026) и № 1187 (2027).</p>
   <div class="dirs">
    <article class="dir" style="--c:var(--c-content)">
     <span class="sp">✦</span>
@@ -208,14 +221,22 @@ main{padding:24px 0 48px}
      <li>Экспертные материалы и комментарии, анонсы выступлений</li>
     </ul>
    </article>
-   <article class="dir" style="--c:var(--c-pr)">
+   <article class="dir" style="--c:var(--c-pr-media)">
     <span class="sp">✦</span>
-    <h3>PR</h3>
-    <p>График инфоповодов. В дату с PR-выходом другие инфоповоды не выходят, а в дни подготовки к нему — только по согласованию с пресс-службой.</p>
+    <h3>PR Media</h3>
+    <p>Выходы материалов в деловых и общественно-политических СМИ (тир-1). Дата — когда материал должен выйти, после выхода в поле «Ссылка» — ссылка на публикацию.</p>
     <ul>
-     <li>Статус «Бронь» — дата занята выходом</li>
-     <li>В календаре такие дни помечены «✦ бронь PR»</li>
-     <li>Чтобы забронировать свободную дату, добавьте выход PR со статусом «Бронь»</li>
+     <li>Статус «Бронь» — дата занята выходом, другие инфоповоды не ставим</li>
+     <li>Инфоповод, к которому относится материал, отмечаем тегом</li>
+    </ul>
+   </article>
+   <article class="dir" style="--c:var(--c-pr-creative)">
+    <span class="sp">✦</span>
+    <h3>PR Creative</h3>
+    <p>Выходы в отраслевых медиа: кейсы, креатив, колонки, комментарии. В один день с PR Media выходить можно — это разные площадки.</p>
+    <ul>
+     <li>После выхода — ссылка на материал в карточке</li>
+     <li>Теги связывают публикацию с постами, рассылками и ивентом</li>
     </ul>
    </article>
    <article class="dir" style="--c:var(--c-event)">
@@ -284,6 +305,8 @@ form textarea{min-height:76px;resize:vertical}
    <label>Ссылка (трекер, пост)<input id="fLink" type="url" placeholder="https://"></label>
   </div>
   <a class="lk" id="fLinkA" target="_blank" rel="noopener"></a>
+  <label>Теги — инфоповод и тип (через запятую)<input id="fTags" list="tagl" autocomplete="off" placeholder="мл, тир-1"></label>
+  <div class="tagbar" id="fTagSug" style="padding:0"></div>
   <label>Комментарий<textarea id="fNote"></textarea></label>
   <label>Кто вносит изменения<input id="fBy" autocomplete="name" placeholder="Ваше имя — запомнится в этом браузере"></label>
   <div class="meta" id="fMeta"></div>
@@ -295,6 +318,7 @@ form textarea{min-height:76px;resize:vertical}
   </div>
  </form>
 </dialog>
+<datalist id="tagl"></datalist>
 <datalist id="chs"><option>Telegram</option><option>VK</option><option>Email</option><option>Инфоповод</option><option>СМИ</option><option>Сайт</option><option>Push</option><option>SMS</option><option>Вебинар</option><option>Офлайн</option><option>Онлайн</option><option>Конференция</option><option>Внешняя площадка</option></datalist>
 <div class="toast" id="toast" role="status"><span id="toastTx"></span><button id="toastBtn">Вернуть</button></div>
 
@@ -303,7 +327,7 @@ form textarea{min-height:76px;resize:vertical}
 // ▼ Вставьте сюда адрес веб-приложения Apps Script (Развернуть → Веб-приложение → URL)
 const API='https://script.google.com/macros/s/AKfycbyh9qpWahC4vxJekAF5-opXUqoEBZCJbziKHem1sxoOGlPC99-F90Kva5lvb4h0JDlJ8Q/exec';
 
-const DIRS=[{id:'content',name:'Контент'},{id:'pr',name:'PR'},{id:'crm',name:'CRM'},{id:'event',name:'Ивенты'}];
+const DIRS=[{id:'content',name:'Контент'},{id:'pr-media',name:'PR Media'},{id:'pr-creative',name:'PR Creative'},{id:'crm',name:'CRM'},{id:'event',name:'Ивенты'}];
 // Производственный календарь РФ: o — нерабочий праздничный/перенесённый день, s — сокращённый, w — рабочая суббота
 const HOL={
 '2026-01-01':['o','Новогодние каникулы'],'2026-01-02':['o','Новогодние каникулы'],'2026-01-03':['o','Новогодние каникулы'],'2026-01-04':['o','Новогодние каникулы'],'2026-01-05':['o','Новогодние каникулы'],'2026-01-06':['o','Новогодние каникулы'],'2026-01-07':['o','Рождество Христово'],'2026-01-08':['o','Новогодние каникулы'],'2026-01-09':['o','Выходной (перенос с 3 января)'],
@@ -331,13 +355,17 @@ const ls={get(k,d){try{return JSON.parse(localStorage.getItem('kp_'+k))??d}catch
 
 let items=new Map(), canWrite=true, loaded=false;
 let ym=ls.get('ym',TODAY.slice(0,7)), view=ls.get('view','list'), q='', fst='', sel=null, editing=null, lastDel=null;
-let dir=['content','pr','crm','event'].includes(location.hash.slice(1))?location.hash.slice(1):'all';
+const DIDS=DIRS.map(d=>d.id);
+const TAGS0=['мл','конференция','кейс-клиента','исследование','отрасль','тир-1','внешнее','внутреннее','награды','вебинар','hr'];
+const tagsOf=it=>String(it.tags||'').split(',').map(x=>x.trim().replace(/^#/,'').toLowerCase()).filter(Boolean);
+let ftag='';
+let dir=DIDS.includes(location.hash.slice(1))?location.hash.slice(1):'all';
 
 $('fDir').innerHTML=DIRS.map(d=>`<option value="${d.id}">${d.name}</option>`).join('');
 $('fSt').innerHTML='<option value="">—</option>'+STS.map(s=>`<option>${s}</option>`).join('');
 $('fs').innerHTML='<option value="">Все статусы</option>'+STS.map(s=>`<option>${s}</option>`).join('');
 
-const match=it=>(dir==='all'||it.dir===dir)&&(!fst||it.status===fst)&&(!q||(it.title+' '+(it.note||'')+' '+(it.owner||'')+' '+(it.channel||'')).toLowerCase().includes(q));
+const match=it=>(dir==='all'||it.dir===dir)&&(!fst||it.status===fst)&&(!ftag||tagsOf(it).includes(ftag))&&(!q||(it.title+' '+(it.note||'')+' '+(it.owner||'')+' '+(it.channel||'')+' '+(it.tags||'')).toLowerCase().includes(q));
 const all=()=>[...items.values()];
 const span=it=>{if(!it.date)return[];if(!it.end||it.end<=it.date)return[it.date];const o=[],d=parse(it.date),e=parse(it.end);for(let i=0;i<62&&d<=e;i++){o.push(iso(d));d.setDate(d.getDate()+1)}return o};
 const inMonth=it=>span(it).some(x=>x.startsWith(ym));
@@ -348,7 +376,8 @@ function card(it){
   const m=[it.channel,it.owner].filter(Boolean).map(esc);
   const st=it.status?`<span class="st ${SCL[it.status]||''}">${esc(it.status)}</span>`:'';
   const rg=it.end&&it.end>it.date?`<span class="rng">${fmtD(it.date)} — ${fmtD(it.end)}</span>`:'';
-  return `<button class="it" data-id="${esc(it.id)}" style="--c:var(--c-${esc(it.dir)})"><div class="t">${esc(it.title)}</div><div class="m">${rg}${st}${m.map(x=>`<span>${x}</span>`).join('')}${it.link?'<span>🔗 ссылка</span>':''}${it.note?'<span>· есть комментарий</span>':''}</div></button>`;
+  const tg=tagsOf(it).map(t=>`<span class="tg">#${esc(t)}</span>`).join('');
+  return `<button class="it" data-id="${esc(it.id)}" ${canWrite?'draggable="true"':''} style="--c:var(--c-${esc(it.dir)})"><div class="t">${esc(it.title)}</div><div class="m">${rg}${st}${tg}${m.map(x=>`<span>${x}</span>`).join('')}${it.link?'<span>🔗 ссылка</span>':''}${it.note?'<span>· есть комментарий</span>':''}</div></button>`;
 }
 
 function renderHead(){
@@ -374,7 +403,7 @@ function renderList(){
   $('list').innerHTML=head+days.map(ds=>{
     const d=parse(ds),di=on(ds),we=offDay(ds),h=HOL[ds];
     const hb=h?`<div class="hl"><span class="hb ${h[0]==='s'?'sh':h[0]==='w'?'wk':''}">${esc(h[1])}</span></div>`:'';
-    const lanes=dir==='all'?DIRS.map(x=>`<div class="lane">${di.filter(i=>i.dir===x.id).map(card).join('')}</div>`).join(''):`<div class="lane">${di.map(card).join('')}</div>`;
+    const lanes=dir==='all'?DIRS.map(x=>`<div class="lane" data-day="${ds}" data-dir="${x.id}">${di.filter(i=>i.dir===x.id).map(card).join('')}</div>`).join(''):`<div class="lane" data-day="${ds}" data-dir="">${di.map(card).join('')}</div>`;
     return `<div class="day ${ds===TODAY?'today':''}"><div class="dn ${we?'we':''} ${h&&h[0]==='o'?'off':''}"><b>${d.getDate()}</b><span>${WD[d.getDay()]}${ds===TODAY?' · сегодня':''}</span></div><div class="lanes ${dir==='all'?'all':''}">${hb}${lanes}</div></div>`;
   }).join('');
 }
@@ -384,19 +413,19 @@ function renderCal(){
   const start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
   const rows=all().filter(i=>i.date&&match(i));
   const byDay={};rows.forEach(i=>span(i).forEach(x=>(byDay[x]=byDay[x]||[]).push(i)));
-  const booked=new Set(all().filter(i=>i.dir==='pr'&&i.status==='Бронь'&&i.date).map(i=>i.date));
+  const booked=new Set(all().filter(i=>String(i.dir).startsWith('pr')&&i.status==='Бронь'&&i.date).map(i=>i.date));
   let h=['пн','вт','ср','чт','пт','сб','вс'].map(w=>`<div class="wd">${w}</div>`).join('');
   const weeks=Math.ceil((((first.getDay()+6)%7)+new Date(y,m,0).getDate())/7);
   for(let k=0;k<weeks*7;k++){
     const d=new Date(start);d.setDate(start.getDate()+k);const ds=iso(d);
     const di=(byDay[ds]||[]).sort(sortIt),sh=di.slice(0,4);
     const hd=HOL[ds];
-    h+=`<div class="cell ${d.getMonth()!==m-1?'out':''} ${ds===TODAY?'today':''} ${booked.has(ds)?'bk':''} ${sel===ds?'sel':''} ${offDay(ds)?'off':''} ${hd&&hd[0]==='w'?'wk':''}" data-day="${ds}" tabindex="0" role="button" aria-label="${d.getDate()} ${MG[d.getMonth()]}${hd?', '+esc(hd[1]):''}, выходов: ${di.length}"><span class="n">${d.getDate()}</span>${hd?`<span class="hn ${hd[0]==='o'?'':'sh'}">${esc(hd[1])}</span>`:''}${sh.map(i=>`<button class="ch" data-id="${esc(i.id)}" style="--c:var(--c-${esc(i.dir)})">${esc(i.title)}</button>`).join('')}${di.length>4?`<span class="more">ещё ${di.length-4}</span>`:''}<span class="dots">${di.map(i=>`<i style="--c:var(--c-${esc(i.dir)})"></i>`).join('')}</span></div>`;
+    h+=`<div class="cell ${d.getMonth()!==m-1?'out':''} ${ds===TODAY?'today':''} ${booked.has(ds)?'bk':''} ${sel===ds?'sel':''} ${offDay(ds)?'off':''} ${hd&&hd[0]==='w'?'wk':''}" data-day="${ds}" tabindex="0" role="button" aria-label="${d.getDate()} ${MG[d.getMonth()]}${hd?', '+esc(hd[1]):''}, выходов: ${di.length}"><span class="n">${d.getDate()}</span>${hd?`<span class="hn ${hd[0]==='o'?'':'sh'}">${esc(hd[1])}</span>`:''}${sh.map(i=>`<button class="ch" data-id="${esc(i.id)}" ${canWrite?'draggable="true"':''} style="--c:var(--c-${esc(i.dir)})">${esc(i.title)}</button>`).join('')}${di.length>4?`<span class="more">ещё ${di.length-4}</span>`:''}<span class="dots">${di.map(i=>`<i style="--c:var(--c-${esc(i.dir)})"></i>`).join('')}</span></div>`;
   }
   $('cg').innerHTML=h;
   if(sel){
     const di=(byDay[sel]||[]).sort(sortIt),d=parse(sel);
-    $('dayPane').innerHTML=`<div class="day"><div class="dn"><b>${d.getDate()}</b><span>${MG[d.getMonth()]}, ${WD[d.getDay()]}${HOL[sel]?' · '+esc(HOL[sel][1]):''}${booked.has(sel)?' · бронь PR':''}</span></div><div class="lanes">${di.map(card).join('')||'<span class="more">Пока пусто</span>'}${canWrite?`<button class="btn" data-addday="${sel}">+ Добавить на эту дату</button>`:''}</div></div>`;
+    $('dayPane').innerHTML=`<div class="day"><div class="dn"><b>${d.getDate()}</b><span>${MG[d.getMonth()]}, ${WD[d.getDay()]}${HOL[sel]?' · '+esc(HOL[sel][1]):''}${booked.has(sel)?' · бронь PR':''}</span></div><div class="lanes" data-day="${sel}" data-dir="">${di.map(card).join('')||'<span class="more">Пока пусто</span>'}${canWrite?`<button class="btn" data-addday="${sel}">+ Добавить на эту дату</button>`:''}</div></div>`;
   } else $('dayPane').innerHTML='';
 }
 
@@ -408,7 +437,13 @@ function renderIdeas(){
   }).join('');
 }
 
-function render(){renderHead();renderList();renderCal();renderIdeas()}
+function allTags(){const c={};all().forEach(i=>tagsOf(i).forEach(t=>c[t]=(c[t]||0)+1));TAGS0.forEach(t=>c[t]=c[t]||0);return Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b,'ru'))}
+function renderTags(){
+  const ts=allTags();
+  $('tagbar').innerHTML='<span>Теги:</span><button data-tag="" aria-pressed="'+(!ftag)+'">все</button>'+ts.map(t=>`<button data-tag="${esc(t)}" aria-pressed="${ftag===t}">#${esc(t)}</button>`).join('');
+  $('tagl').innerHTML=ts.map(t=>`<option value="${esc(t)}">`).join('');
+}
+function render(){renderHead();renderTags();renderList();renderCal();renderIdeas()}
 
 function setYm(v){ym=v;ls.set('ym',ym);sel=null;render()}
 function shift(n){const [y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+n,1);setYm(d.getFullYear()+'-'+pad(d.getMonth()+1))}
@@ -418,26 +453,56 @@ $('vList').onclick=()=>{view='list';ls.set('view',view);render()};
 $('vCal').onclick=()=>{view='cal';ls.set('view',view);render()};
 let qt;$('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value.trim().toLowerCase();render()},150)};
 $('fs').onchange=e=>{fst=e.target.value;render()};
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);dir=['content','pr','crm'].includes(h)?h:'all';render()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);dir=DIDS.includes(h)?h:'all';render()});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,dialog'))return;if(e.key==='ArrowLeft')shift(-1);if(e.key==='ArrowRight')shift(1)});
 
 document.body.addEventListener('click',e=>{
   const f=e.target.closest('.figs button');if(f){location.hash=f.dataset.dir;return}
+  const tb=e.target.closest('#tagbar [data-tag]');if(tb){ftag=tb.dataset.tag;render();return}
   const it=e.target.closest('[data-id]');if(it){e.stopPropagation();openDlg(items.get(it.dataset.id));return}
   const ad=e.target.closest('[data-addday]');if(ad){openDlg(null,{date:ad.dataset.addday});return}
   const ai=e.target.closest('[data-addidea]');if(ai){openDlg(null,{date:'',dir:ai.dataset.addidea,status:'Идея'});return}
   const c=e.target.closest('.cell');if(c){sel=c.dataset.day;if(!c.dataset.day.startsWith(ym))ym=c.dataset.day.slice(0,7);render();if(matchMedia('(max-width:700px)').matches)$('dayPane').scrollIntoView({block:'nearest'});}
 });
+// ── перетаскивание карточек ──
+let dragId=null;
+const addDays=(ds,n)=>{const d=parse(ds);d.setDate(d.getDate()+n);return iso(d)};
+const diffDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+document.addEventListener('dragstart',e=>{const el=e.target.closest&&e.target.closest('[draggable=true][data-id]');if(!el)return;dragId=el.dataset.id;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}setTimeout(()=>el.classList.add('dragging'),0)});
+document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.dragging,.drop').forEach(x=>x.classList.remove('dragging','drop'))});
+const zone=t=>t.closest&&(t.closest('.lane[data-day]')||t.closest('.lanes[data-day]')||t.closest('.cell[data-day]'));
+document.addEventListener('dragover',e=>{if(!dragId)return;const z=zone(e.target);if(!z)return;e.preventDefault();e.dataTransfer.dropEffect='move';if(!z.classList.contains('drop')){document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));z.classList.add('drop')}});
+document.addEventListener('dragleave',e=>{const z=zone(e.target);if(z&&!z.contains(e.relatedTarget))z.classList.remove('drop')});
+document.addEventListener('drop',async e=>{
+  if(!dragId)return;const z=zone(e.target);if(!z)return;e.preventDefault();
+  const it=items.get(dragId);dragId=null;document.querySelectorAll('.drop,.dragging').forEach(x=>x.classList.remove('drop','dragging'));
+  if(!it)return;
+  const nd=z.dataset.day,ndir=z.dataset.dir||it.dir;
+  if(nd===it.date&&ndir===it.dir)return;
+  const prev={...it},shift=it.date?diffDays(it.date,nd):0;
+  const upd={...it,date:nd,dir:ndir,end:it.date&&it.end&&it.end>it.date?addDays(it.end,shift):'',at:Date.now(),by:ME()||it.by||''};
+  items.set(it.id,upd);render();
+  const {id,...data}=upd;
+  if(await save(id,data)){
+    const w=[];if(HOL[nd]&&HOL[nd][0]==='o')w.push(HOL[nd][1].toLowerCase());else if(offDay(nd))w.push('выходной');
+    if(!String(ndir).startsWith('pr')&&all().some(i=>i.id!==id&&String(i.dir).startsWith('pr')&&i.status==='Бронь'&&i.date===nd))w.push('в этот день бронь PR');
+    lastMove=prev;toast((ndir!==prev.dir?'Перенесено в «'+DN[ndir]+'»':'')+(nd!==prev.date?(ndir!==prev.dir?', ':'Перенесено на ')+fmtD(nd):'')+(w.length?' · внимание: '+w.join(', '):''),true);
+  }else{items.set(prev.id,prev);render()}
+});
+let lastMove=null;
 $('cg').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('cell')){e.preventDefault();e.target.click()}});
 $('add').onclick=()=>openDlg(null,{date:view==='cal'&&sel?sel:(ym===TODAY.slice(0,7)?TODAY:ym+'-01')});
 
 const ME=()=>ls.get('me','');
+function sugTags(){const cur=new Set(String($('fTags').value).split(',').map(x=>x.trim().replace(/^#/,'').toLowerCase()).filter(Boolean));$('fTagSug').innerHTML=allTags().filter(t=>!cur.has(t)).slice(0,14).map(t=>`<button type="button" data-st="${esc(t)}">#${esc(t)}</button>`).join('')}
+$('fTags').addEventListener('input',sugTags);
+$('fTagSug').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const v=$('fTags').value.trim().replace(/,\s*$/,'');$('fTags').value=(v?v+', ':'')+b.dataset.st;sugTags()});
 function openDlg(it,preset={}){
   editing=it?it.id:null;
   const v=it||{date:'',dir:dir==='all'?'content':dir,channel:'',status:'План',title:'',owner:'',link:'',note:'',...preset};
   $('dt').textContent=it?'Выход':'Новый выход';
   $('fTitle').value=v.title||'';$('fDate').value=v.date||'';$('fEnd').value=v.end||'';$('fDir').value=v.dir;$('fCh').value=v.channel||'';
-  $('fSt').value=v.status||'';$('fOwn').value=v.owner||'';$('fLink').value=v.link||'';$('fNote').value=v.note||'';$('fBy').value=ME();
+  $('fSt').value=v.status||'';$('fOwn').value=v.owner||'';$('fLink').value=v.link||'';$('fNote').value=v.note||'';$('fBy').value=ME();$('fTags').value=tagsOf(v).join(', ');sugTags();
   const a=$('fLinkA');if(v.link&&/^https:\/\//.test(v.link)){a.href=v.link;a.textContent='Открыть ссылку ↗'}else{a.removeAttribute('href');a.textContent=''}
   $('fDel').hidden=!it;
   $('fMeta').textContent='';
@@ -466,7 +531,7 @@ $('frm').onsubmit=async e=>{
   const title=$('fTitle').value.trim();if(!title){$('fTitle').focus();return}
   const link=$('fLink').value.trim(),me=$('fBy').value.trim();ls.set('me',me);
   let end=$('fEnd').value;if(!$('fDate').value||end<=$('fDate').value)end='';
-  const data={title,date:$('fDate').value,end,dir:$('fDir').value,channel:$('fCh').value.trim(),status:$('fSt').value,owner:$('fOwn').value.trim(),link:/^https:\/\//.test(link)?link:'',note:$('fNote').value.trim(),at:Date.now(),by:me};
+  const data={title,date:$('fDate').value,end,dir:$('fDir').value,channel:$('fCh').value.trim(),status:$('fSt').value,owner:$('fOwn').value.trim(),link:/^https:\/\//.test(link)?link:'',note:$('fNote').value.trim(),tags:[...new Set(String($('fTags').value).split(',').map(x=>x.trim().replace(/^#/,'').toLowerCase()).filter(Boolean))].join(', '),at:Date.now(),by:me};
   const id=editing||('i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const prev=items.get(id);
   items.set(id,{...data,id});$('dlg').close();
@@ -477,12 +542,12 @@ $('frm').onsubmit=async e=>{
 $('fDel').onclick=async()=>{
   const it=items.get(editing);if(!it)return;
   $('dlg').close();items.delete(it.id);render();
-  try{await call({action:'delete',id:it.id});lastDel=it;toast('Удалено: '+it.title.slice(0,40),true)}
+  try{await call({action:'delete',id:it.id});lastMove=null;lastDel=it;toast('Удалено: '+it.title.slice(0,40),true)}
   catch(e){items.set(it.id,it);render();toast('Не получилось удалить')}
 };
 let tt;
 function toast(t,undo){$('toastTx').textContent=t;$('toastBtn').hidden=!undo;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000)}
-$('toastBtn').onclick=async()=>{if(!lastDel)return;const {id,...d}=lastDel;lastDel=null;$('toast').classList.remove('on');items.set(id,{...d,id});render();await save(id,d)};
+$('toastBtn').onclick=async()=>{if(lastMove){const {id,...d}=lastMove;lastMove=null;$('toast').classList.remove('on');items.set(id,{...d,id});render();await save(id,{...d,at:Date.now()});return}if(!lastDel)return;const {id,...d}=lastDel;lastDel=null;$('toast').classList.remove('on');items.set(id,{...d,id});render();await save(id,d)};
 
 function setLive(on,tx){$('live').classList.toggle('on',on);$('liveTx').textContent=tx}
 async function load(){
@@ -491,7 +556,7 @@ async function load(){
     const r=await fetch(API+(API.includes('?')?'&':'?')+'t='+Date.now());
     const j=await r.json();if(!j.ok)throw 0;
     if(busy)return;
-    items=new Map(j.items.filter(i=>i.id&&i.title).map(i=>[i.id,i]));
+    items=new Map(j.items.filter(i=>i.id&&i.title).map(i=>[i.id,i.dir==='pr'?{...i,dir:'pr-media'}:i]));
     loaded=true;
     $('note').textContent='';
     if(!items.size){
