@@ -1,6 +1,6 @@
 # NewBiz и «Отложенный спрос»: что сейчас в работе
 
-Данные amoCRM на **29.12.2026 15:20 МСК**. Отчёт обновляется сам каждый час в рабочее время. [Интерактивная страница](https://mtarlykova-dev.github.io/rore-report-conf2026/newbiz.html) — с фильтрами по агентству, этапу, ответственному и поиском, вкладка [DARR](https://mtarlykova-dev.github.io/rore-report-conf2026/newbiz.html#darr).
+Данные amoCRM на **29.12.2026 23:45 МСК**. Отчёт обновляется сам каждый час в рабочее время. [Интерактивная страница](https://mtarlykova-dev.github.io/rore-report-conf2026/newbiz.html) — с фильтрами по агентству, этапу, ответственному и поиском, вкладка [DARR](https://mtarlykova-dev.github.io/rore-report-conf2026/newbiz.html#darr).
 
 > В пайплайне NewBiz **1,80 млрд ₽ биллинга** в 67 сделках: на прогреве — 3,0 млн, в тендере — 1,80 млрд. Сделок без биллинга — 58, они в сумму не попали.
 
@@ -62,13 +62,13 @@
 | [Randewoo // Digital // 2027](https://roregroup.amocrm.ru/leads/detail/71992947) ⚑ | Исследование | — | Наталья Белова |  |  | 21 |
 | [Rendez Vous // Скоуп? // Исследование](https://roregroup.amocrm.ru/leads/detail/71992915) ⚑ | Исследование | — | Наталья Белова |  |  | 21 |
 | [Kassir.ru // Performance web+app // 2027](https://roregroup.amocrm.ru/leads/detail/71992923) ⚑ | Первый контакт | — | Наталья Белова |  |  | 21 |
-| [ЦУМ//Скоуп(?)//2026](https://roregroup.amocrm.ru/leads/detail/69344557) ⚑ | Первый контакт | — | Наталья Белова |  |  | 207 ⚠ |
-| [Global Functional Drinks//Strategy//2026](https://roregroup.amocrm.ru/leads/detail/71405697) | Прогрев | — | Павел Купалов | 3 000 000 | 250 000 | 105 ⚠ |
-| [Авексима // Фуравексим //2027](https://roregroup.amocrm.ru/leads/detail/72014233) | Участие в тендере | Ангелина Повышева | Наталья Белова | 72 000 000 |  | 17 |
+| [ЦУМ//Скоуп(?)//2026](https://roregroup.amocrm.ru/leads/detail/69344557) ⚑ | Первый контакт | — | Наталья Белова |  |  | 208 ⚠ |
+| [Global Functional Drinks//Strategy//2026](https://roregroup.amocrm.ru/leads/detail/71405697) | Прогрев | — | Павел Купалов | 3 000 000 | 250 000 | 106 ⚠ |
+| [Авексима // Фуравексим //2027](https://roregroup.amocrm.ru/leads/detail/72014233) | Участие в тендере | Ангелина Повышева | Наталья Белова | 72 000 000 |  | 18 |
 | [Amarion//Creative+Media//2026](https://roregroup.amocrm.ru/leads/detail/71219223) | Участие в тендере | — | Павел Купалов | 69 000 000 | 5 000 000 | 133 ⚠ |
 | [Национальные приоритеты//ЭКЭ//Меры для бизнеса](https://roregroup.amocrm.ru/leads/detail/71313831) | Участие в тендере | Христина Никишова | Елизавета Ильина \| DARR | 40 742 526 | 2 444 551 | 119 ⚠ |
 | [Национальные приоритеты//Молодежь и дети//Добровольчество2026](https://roregroup.amocrm.ru/leads/detail/71402495) | Участие в тендере | Христина Никишова | Елизавета Ильина \| DARR | 31 621 665 | 2 213 516 | 106 ⚠ |
-| [Ютека//MobileCPO//2026](https://roregroup.amocrm.ru/leads/detail/68967961) | Участие в тендере | Александра Мезивецкая | Павел Купалов | 12 000 000 | 600 000 | 98 ⚠ |
+| [Ютека//MobileCPO//2026](https://roregroup.amocrm.ru/leads/detail/68967961) | Участие в тендере | Александра Мезивецкая | Павел Купалов | 12 000 000 | 600 000 | 99 ⚠ |
 | [Air Liquide // SEO // 2026-2027](https://roregroup.amocrm.ru/leads/detail/71131569) | Участие в тендере | Христина Никишова | Наталья Белова |  |  | 146 ⚠ |
 
 ## Деньги по этапам: вся воронка NewBiz
@@ -149,7 +149,7 @@
 | [Спортмастер//Скоуп (?)//2027](https://roregroup.amocrm.ru/leads/detail/71992591) ⚑ | ROI MEDIA | Анастасия Тимонина |  | 08.12.2026 | 21 | NewBiz / Таргет |
 | [Winline//Скоуп (?)//2027](https://roregroup.amocrm.ru/leads/detail/71992579) ⚑ | ROI MEDIA | Анастасия Тимонина |  | 08.12.2026 | 21 | NewBiz / Таргет |
 | [Kassir.ru // Performance web+app // 2027](https://roregroup.amocrm.ru/leads/detail/71992923) ⚑ | DARR | Наталья Белова |  | 08.12.2026 | 21 | NewBiz / Первый контакт |
-| [ЦУМ//Скоуп(?)//2026](https://roregroup.amocrm.ru/leads/detail/69344557) ⚑ | DARR | Наталья Белова |  | 04.06.2026 | 207 | NewBiz / Первый контакт |
+| [ЦУМ//Скоуп(?)//2026](https://roregroup.amocrm.ru/leads/detail/69344557) ⚑ | DARR | Наталья Белова |  | 04.06.2026 | 208 | NewBiz / Первый контакт |
 | [Валента//Скоуп (?)//2027](https://roregroup.amocrm.ru/leads/detail/71992623) ⚑ | ROI MEDIA | Анастасия Тимонина |  | 08.12.2026 | 21 | NewBiz / Прогрев |
 | [Юникосметикс//Скоуп (?)//2027](https://roregroup.amocrm.ru/leads/detail/71992723) ⚑ | STARTEAM | Анастасия Тимонина |  | 08.12.2026 | 21 | NewBiz / Прогрев |
 | [VK//Скоуп (?)//2027](https://roregroup.amocrm.ru/leads/detail/71992705) ⚑ | STARTEAM | Анастасия Тимонина |  | 08.12.2026 | 21 | NewBiz / Прогрев |
@@ -246,7 +246,7 @@
 |---|---:|---:|---:|---:|---:|
 | Исследование | 26 | 61 | 117 | 21 | 23 |
 | Таргет | 9 | 73 | 55 | 21 | 5 |
-| Первый контакт | 72 | 130 | 45 | 114 | 2 |
+| Первый контакт | 72 | 130 | 45 | 115 | 2 |
 | Встреча назначена | 55 | 112 | 17 | — | 0 |
 | Прогрев | 116 | 158 | 60 | 21 | 14 |
 | Подготовка к тендеру | 20 | 47 | 70 | 21 | 6 |
@@ -348,7 +348,7 @@
 | Сделка | Агентство | Ответственный | Бюджет, ₽ | На этапе с | Дней без движения |
 |---|---|---|---:|---|---:|
 | [Kassir.ru // Performance web+app // 2027](https://roregroup.amocrm.ru/leads/detail/71992923) ⚑ | DARR | Наталья Белова |  | 08.12.2026 | 21 |
-| [ЦУМ//Скоуп(?)//2026](https://roregroup.amocrm.ru/leads/detail/69344557) ⚑ | DARR | Наталья Белова |  | 04.06.2026 | 207 |
+| [ЦУМ//Скоуп(?)//2026](https://roregroup.amocrm.ru/leads/detail/69344557) ⚑ | DARR | Наталья Белова |  | 04.06.2026 | 208 |
 
 ### Прогрев — 14
 
@@ -366,8 +366,8 @@
 | [Авито // Медиа // 2027](https://roregroup.amocrm.ru/leads/detail/71992315) ⚑ | ROI MEDIA | Евгения Белокопытова \| ROI Media |  | 08.12.2026 | 21 |
 | [Heel//Скоуп (??)//2027](https://roregroup.amocrm.ru/leads/detail/71992319) ⚑ | ROI MEDIA | Евгения Белокопытова \| ROI Media |  | 08.12.2026 | 21 |
 | [Loreal//Скоуп (?)//2027](https://roregroup.amocrm.ru/leads/detail/71992325) ⚑ | ROI MEDIA | Анастасия Тимонина |  | 08.12.2026 | 21 |
-| [Litres//Медийка//2027](https://roregroup.amocrm.ru/leads/detail/71454535) | Не указано | Дмитрий Делов \| DARR |  | 21.09.2026 | 98 |
-| [Global Functional Drinks//Strategy//2026](https://roregroup.amocrm.ru/leads/detail/71405697) | DARR | Павел Купалов | 250 000 | 14.09.2026 | 105 |
+| [Litres//Медийка//2027](https://roregroup.amocrm.ru/leads/detail/71454535) | Не указано | Дмитрий Делов \| DARR |  | 21.09.2026 | 99 |
+| [Global Functional Drinks//Strategy//2026](https://roregroup.amocrm.ru/leads/detail/71405697) | DARR | Павел Купалов | 250 000 | 14.09.2026 | 106 |
 
 ### Подготовка к тендеру — 6
 
@@ -384,22 +384,22 @@
 
 | Сделка | Агентство | Ответственный | Бюджет, ₽ | На этапе с | Дней без движения |
 |---|---|---|---:|---|---:|
-| [Авексима // Фуравексим //2027](https://roregroup.amocrm.ru/leads/detail/72014233) | DARR | Наталья Белова |  | 11.12.2026 | 17 |
+| [Авексима // Фуравексим //2027](https://roregroup.amocrm.ru/leads/detail/72014233) | DARR | Наталья Белова |  | 11.12.2026 | 18 |
 | [Молвест/Media/2027](https://roregroup.amocrm.ru/leads/detail/71411155) | ROI MEDIA | Анастасия Тимонина |  | 26.10.2026 | 64 |
 | [Петрович//Media//2027](https://roregroup.amocrm.ru/leads/detail/71992647) ⚑ | ROI MEDIA | Анастасия Тимонина |  | 08.12.2026 | 21 |
 | [Русагро//OOH+Digital//2027](https://roregroup.amocrm.ru/leads/detail/71709793) ⚑ | STARTEAM | Анастасия Тимонина |  | 26.10.2026 | 64 |
 | [Латео//All Media//2027](https://roregroup.amocrm.ru/leads/detail/71879923) | ROI MEDIA | Анастасия Тимонина |  | 20.11.2026 | 39 |
 | [Mondelez// e-com //2026](https://roregroup.amocrm.ru/leads/detail/70457409) | Не указано | Светлана Позднякова \| TONIC |  | 03.09.2026 | 117 |
 | [Honor//digital//2027-2028](https://roregroup.amocrm.ru/leads/detail/71763509) | ROI MEDIA | Анастасия Тимонина |  | 03.11.2026 | 56 |
-| [ЗМТ // Geo // 2026-2027](https://roregroup.amocrm.ru/leads/detail/71711683) | Не указано | Наталья Белова | 800 000 | 26.10.2026 | 63 |
+| [ЗМТ // Geo // 2026-2027](https://roregroup.amocrm.ru/leads/detail/71711683) | Не указано | Наталья Белова | 800 000 | 26.10.2026 | 64 |
 | [Ашан//Media//2027](https://roregroup.amocrm.ru/leads/detail/71325943) | Не указано | Людмила Колоскова |  | 22.09.2026 | 98 |
 | [Май//All Media//2027](https://roregroup.amocrm.ru/leads/detail/71709757) | ROI MEDIA | Анастасия Тимонина |  | 26.10.2026 | 64 |
 | [Saint Gobain/Media/2026](https://roregroup.amocrm.ru/leads/detail/71411135) | ROI MEDIA | Людмила Колоскова |  | 15.09.2026 | 105 |
 | [Национальные приоритеты//ЭКЭ//Меры для бизнеса](https://roregroup.amocrm.ru/leads/detail/71313831) | DARR | Елизавета Ильина \| DARR | 2 444 551 | 01.09.2026 | 119 |
 | [Национальные приоритеты//Молодежь и дети//Добровольчество2026](https://roregroup.amocrm.ru/leads/detail/71402495) | DARR | Елизавета Ильина \| DARR | 2 213 516 | 14.09.2026 | 106 |
-| [Объединенные пивоварни//All media//2026](https://roregroup.amocrm.ru/leads/detail/69186735) | ROI MEDIA | Родная Речь |  | 19.03.2026 | 284 |
+| [Объединенные пивоварни//All media//2026](https://roregroup.amocrm.ru/leads/detail/69186735) | ROI MEDIA | Родная Речь |  | 19.03.2026 | 285 |
 | [Air Liquide // SEO // 2026-2027](https://roregroup.amocrm.ru/leads/detail/71131569) | DARR | Наталья Белова |  | 05.08.2026 | 146 |
-| [Ютека//MobileCPO//2026](https://roregroup.amocrm.ru/leads/detail/68967961) | DARR | Павел Купалов | 600 000 | 21.09.2026 | 98 |
+| [Ютека//MobileCPO//2026](https://roregroup.amocrm.ru/leads/detail/68967961) | DARR | Павел Купалов | 600 000 | 21.09.2026 | 99 |
 | [Amarion//Creative+Media//2026](https://roregroup.amocrm.ru/leads/detail/71219223) | DARR | Павел Купалов | 5 000 000 | 18.08.2026 | 133 |
 
 ## Что навести в порядке
@@ -416,22 +416,22 @@
 
 **Без движения по этапам 60+ дней — 16** (кандидаты в «Отложенный спрос»):
 
-- [Объединенные пивоварни//All media//2026](https://roregroup.amocrm.ru/leads/detail/69186735) — Участие в тендере, Родная Речь, 284 дн.
-- [ЦУМ//Скоуп(?)//2026](https://roregroup.amocrm.ru/leads/detail/69344557) — Первый контакт, Наталья Белова, 207 дн.
+- [Объединенные пивоварни//All media//2026](https://roregroup.amocrm.ru/leads/detail/69186735) — Участие в тендере, Родная Речь, 285 дн.
+- [ЦУМ//Скоуп(?)//2026](https://roregroup.amocrm.ru/leads/detail/69344557) — Первый контакт, Наталья Белова, 208 дн.
 - [Air Liquide // SEO // 2026-2027](https://roregroup.amocrm.ru/leads/detail/71131569) — Участие в тендере, Наталья Белова, 146 дн.
 - [Amarion//Creative+Media//2026](https://roregroup.amocrm.ru/leads/detail/71219223) — Участие в тендере, Павел Купалов, 133 дн.
 - [Национальные приоритеты//ЭКЭ//Меры для бизнеса](https://roregroup.amocrm.ru/leads/detail/71313831) — Участие в тендере, Елизавета Ильина | DARR, 119 дн.
 - [Mondelez// e-com //2026](https://roregroup.amocrm.ru/leads/detail/70457409) — Участие в тендере, Светлана Позднякова | TONIC, 117 дн.
+- [Global Functional Drinks//Strategy//2026](https://roregroup.amocrm.ru/leads/detail/71405697) — Прогрев, Павел Купалов, 106 дн.
 - [Национальные приоритеты//Молодежь и дети//Добровольчество2026](https://roregroup.amocrm.ru/leads/detail/71402495) — Участие в тендере, Елизавета Ильина | DARR, 106 дн.
-- [Global Functional Drinks//Strategy//2026](https://roregroup.amocrm.ru/leads/detail/71405697) — Прогрев, Павел Купалов, 105 дн.
 - [Saint Gobain/Media/2026](https://roregroup.amocrm.ru/leads/detail/71411135) — Участие в тендере, Людмила Колоскова, 105 дн.
-- [Litres//Медийка//2027](https://roregroup.amocrm.ru/leads/detail/71454535) — Прогрев, Дмитрий Делов | DARR, 98 дн.
+- [Litres//Медийка//2027](https://roregroup.amocrm.ru/leads/detail/71454535) — Прогрев, Дмитрий Делов | DARR, 99 дн.
+- [Ютека//MobileCPO//2026](https://roregroup.amocrm.ru/leads/detail/68967961) — Участие в тендере, Павел Купалов, 99 дн.
 - [Ашан//Media//2027](https://roregroup.amocrm.ru/leads/detail/71325943) — Участие в тендере, Людмила Колоскова, 98 дн.
-- [Ютека//MobileCPO//2026](https://roregroup.amocrm.ru/leads/detail/68967961) — Участие в тендере, Павел Купалов, 98 дн.
 - [Молвест/Media/2027](https://roregroup.amocrm.ru/leads/detail/71411155) — Участие в тендере, Анастасия Тимонина, 64 дн.
 - [Русагро//OOH+Digital//2027](https://roregroup.amocrm.ru/leads/detail/71709793) — Участие в тендере, Анастасия Тимонина, 64 дн.
+- [ЗМТ // Geo // 2026-2027](https://roregroup.amocrm.ru/leads/detail/71711683) — Участие в тендере, Наталья Белова, 64 дн.
 - [Май//All Media//2027](https://roregroup.amocrm.ru/leads/detail/71709757) — Участие в тендере, Анастасия Тимонина, 64 дн.
-- [ЗМТ // Geo // 2026-2027](https://roregroup.amocrm.ru/leads/detail/71711683) — Участие в тендере, Наталья Белова, 63 дн.
 
 ---
 Обновляется GitHub Actions каждый час в рабочее время и по кнопке *Run workflow* (workflow «Отчёт NewBiz»). Настройки — `scripts/newbiz/config.py`.
